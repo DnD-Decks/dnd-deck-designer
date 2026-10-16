@@ -14,5 +14,22 @@
     "copies": {
       "long-rest": 5
     }
+  },
+  {
+    "id": "paladin-free-smite",
+    "name": "Paladin's Smite",
+    "level": 2,
+    "copies": {
+      "long-rest": 1
+    }
+  },
+  {
+    "id": "paladin-channel-divinity",
+    "name": "Channel Divinity",
+    "level": 3,
+    "copies": {
+      "short-rest": 1,
+      "long-rest": 1
+    }
   }
 ]

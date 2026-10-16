@@ -7,5 +7,13 @@
       "short-rest": 1,
       "long-rest": 1
     }
+  },
+  {
+    "id": "fighter-action-surge",
+    "name": "Action Surge",
+    "level": 2,
+    "copies": {
+      "short-rest": 1
+    }
   }
 ]

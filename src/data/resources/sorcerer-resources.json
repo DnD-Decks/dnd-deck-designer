@@ -14,5 +14,13 @@
     "copies": {
       "long-rest": 2
     }
+  },
+  {
+    "id": "sorcerer-sorcery-points",
+    "name": "Sorcery Points",
+    "level": 2,
+    "copies": {
+      "long-rest": 2
+    }
   }
 ]

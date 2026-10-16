@@ -7,6 +7,7 @@ import druidResourcesData from "../../data/resources/druid-resources.json" with 
 import fighterResourcesData from "../../data/resources/fighter-resources.json" with {
   type: "json",
 };
+import monkResourcesData from "../../data/resources/monk-resources.json" with { type: "json" };
 import paladinResourcesData from "../../data/resources/paladin-resources.json" with {
   type: "json",
 };
@@ -20,8 +21,10 @@ import warlockResourcesData from "../../data/resources/warlock-resources.json" w
 import wizardResourcesData from "../../data/resources/wizard-resources.json" with { type: "json" };
 
 import type { CharacterClass } from "src/models/class/classes.model";
+import type { CharacterLevel } from "src/models/class/progression.model";
 import type { RestType } from "src/models/rest/rest-actions.model";
 import { lookup } from "../../lib/lookup.ts";
+import { progression } from "../class/progression.model.ts";
 import { restActions } from "../rest/rest-actions.model.ts";
 
 /** A token a player spends: one card per copy, each copy coming back on its own rest. */
@@ -34,6 +37,7 @@ export type Resource = {
   mana?: number;
   /** Second Wind is `{ "short-rest": 1, "long-rest": 1 }`: one copy a short rest brings back, one only a long rest */
   copies: Partial<Record<RestType, number>>;
+  level?: CharacterLevel;
 };
 
 const CLASS_DATA: Partial<Record<CharacterClass, Resource[]>> = {
@@ -47,6 +51,7 @@ const CLASS_DATA: Partial<Record<CharacterClass, Resource[]>> = {
   warlock: warlockResourcesData as Resource[],
   wizard: wizardResourcesData as Resource[],
   fighter: fighterResourcesData as Resource[],
+  monk: monkResourcesData as Resource[],
 };
 
 const TABLE = lookup({ items: Object.values(CLASS_DATA).flat(), key: "id", label: "resource" });
@@ -55,8 +60,31 @@ const TABLE = lookup({ items: Object.values(CLASS_DATA).flat(), key: "id", label
 const RECHARGES: RestType[] = ["short-rest", "long-rest"];
 
 export const resources = {
-  findAll({ cls }: { cls: CharacterClass }) {
-    return CLASS_DATA[cls] ?? [];
+  findAll({ cls, level = 1 }: { cls: CharacterClass; level?: CharacterLevel }): Resource[] {
+    const current = progression.get({ cls, level });
+    const [firstLevelSlots, secondLevelSlots = 0] = current.slots ?? [];
+    const cards = (CLASS_DATA[cls] ?? [])
+      .filter((resource) => (resource.level ?? 1) <= level)
+      .map((resource): Resource => {
+        if (resource.mana && firstLevelSlots) {
+          const [rest] = resources.recharges(resource);
+          return {
+            ...resource,
+            mana: current.pactLevel ?? resource.mana,
+            copies: { [rest]: firstLevelSlots },
+          };
+        }
+        const suffix = resource.id.slice(cls.length + 1);
+        return { ...resource, copies: current.copies?.[suffix] ?? resource.copies };
+      });
+    if (secondLevelSlots > 0)
+      cards.push({
+        id: `${cls}-mana-2`,
+        name: "Level 2 Mana",
+        mana: 2,
+        copies: { "long-rest": secondLevelSlots },
+      });
+    return cards;
   },
 
   get: ({ id }: { id: string }) => TABLE.get(id),

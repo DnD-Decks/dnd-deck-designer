@@ -6,5 +6,14 @@
     "copies": {
       "long-rest": 2
     }
+  },
+  {
+    "id": "cleric-channel-divinity",
+    "name": "Channel Divinity",
+    "level": 2,
+    "copies": {
+      "short-rest": 1,
+      "long-rest": 1
+    }
   }
 ]
