@@ -21,7 +21,8 @@ import warlockResourcesData from "../../data/resources/warlock-resources.json" w
 import wizardResourcesData from "../../data/resources/wizard-resources.json" with { type: "json" };
 
 import type { CharacterClass } from "src/models/class/classes.model";
-import type { CharacterLevel } from "src/models/class/progression.model";
+import type { CharacterLevel, SubclassId } from "src/models/class/progression.model";
+import type { Provenance } from "src/models/provenance/provenance.model";
 import type { RestType } from "src/models/rest/rest-actions.model";
 import { lookup } from "../../lib/lookup.ts";
 import { progression } from "../class/progression.model.ts";
@@ -38,6 +39,8 @@ export type Resource = {
   /** Second Wind is `{ "short-rest": 1, "long-rest": 1 }`: one copy a short rest brings back, one only a long rest */
   copies: Partial<Record<RestType, number>>;
   level?: CharacterLevel;
+  subclass?: SubclassId;
+  provenance?: Provenance;
 };
 
 const CLASS_DATA: Partial<Record<CharacterClass, Resource[]>> = {
@@ -60,11 +63,16 @@ const TABLE = lookup({ items: Object.values(CLASS_DATA).flat(), key: "id", label
 const RECHARGES: RestType[] = ["short-rest", "long-rest"];
 
 export const resources = {
-  findAll({ cls, level = 1 }: { cls: CharacterClass; level?: CharacterLevel }): Resource[] {
+  findAll({
+    cls,
+    level = 1,
+    subclass = "champion",
+  }: { cls: CharacterClass; level?: CharacterLevel; subclass?: SubclassId }): Resource[] {
     const current = progression.get({ cls, level });
     const [firstLevelSlots, secondLevelSlots = 0] = current.slots ?? [];
     const cards = (CLASS_DATA[cls] ?? [])
       .filter((resource) => (resource.level ?? 1) <= level)
+      .filter((resource) => !resource.subclass || resource.subclass === subclass)
       .map((resource): Resource => {
         if (resource.mana && firstLevelSlots) {
           const [rest] = resources.recharges(resource);

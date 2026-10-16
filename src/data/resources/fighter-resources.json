@@ -15,5 +15,18 @@
     "copies": {
       "short-rest": 1
     }
+  },
+  {
+    "id": "fighter-superiority-dice",
+    "name": "Superiority Die",
+    "level": 3,
+    "subclass": "battle-master",
+    "provenance": {
+      "source": "phb-2024",
+      "page": 93
+    },
+    "copies": {
+      "short-rest": 4
+    }
   }
 ]

@@ -28,7 +28,10 @@ describe("levels{}", () => {
   test("upgrading keeps custom cards and the character's play state", () => {
     const hero = brunhilde();
     characterStorage.save({ ...hero, picks: { ...hero.picks, custom: ["spell-cure-wounds"] } });
-    characterStorage.setSpent({ id: hero.id, spent: ["resource-fighter-second-wind-short-rest-0"] });
+    characterStorage.setSpent({
+      id: hero.id,
+      spent: ["resource-fighter-second-wind-short-rest-0"],
+    });
     renderAt("/character/f1/edit");
     chooseLevel(3);
     next();
