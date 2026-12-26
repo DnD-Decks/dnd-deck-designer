@@ -3,10 +3,10 @@
     "id": "wizard-spellcasting",
     "name": "Spellcasting",
     "source": "Wizard Level 1",
-    "description": "Cast Wizard spells using Intelligence. You know 3 cantrips and prepare 4 spells of level 1. Spells that a feature always prepares do not count against these choices. After a Long Rest, you can replace your prepared spells. You can use a Arcane Focus as your spellcasting focus.",
+    "description": "Cast Wizard spells using Intelligence. You know 3 cantrips and prepare 4 spells of level 1. Spells that a feature always prepares do not count against these choices. After a Long Rest, you can replace your prepared spells. You can use an Arcane Focus as your spellcasting focus.",
     "descriptions": {
-      "2": "Cast Wizard spells using Intelligence. You know 3 cantrips and prepare 5 spells of level 1. Spells that a feature always prepares do not count against these choices. After a Long Rest, you can replace your prepared spells. You can use a Arcane Focus as your spellcasting focus.",
-      "3": "Cast Wizard spells using Intelligence. You know 3 cantrips and prepare 6 spells of level 1 or 2. Spells that a feature always prepares do not count against these choices. After a Long Rest, you can replace your prepared spells. You can use a Arcane Focus as your spellcasting focus."
+      "2": "Cast Wizard spells using Intelligence. You know 3 cantrips and prepare 5 spells of level 1. Spells that a feature always prepares do not count against these choices. After a Long Rest, you can replace your prepared spells. You can use an Arcane Focus as your spellcasting focus.",
+      "3": "Cast Wizard spells using Intelligence. You know 3 cantrips and prepare 6 spells of level 1 or 2. Spells that a feature always prepares do not count against these choices. After a Long Rest, you can replace your prepared spells. You can use an Arcane Focus as your spellcasting focus."
     }
   },
   {
