@@ -8,3 +8,19 @@
   user-select: none;
   pointer-events: none;
 }
+
+/* Same frame as the painting, so the two line up. It covers the info line and sinks into the first
+   line of the text box, above the rules; the title bar is raised, so it stays on top. */
+.overlay {
+  /* where the text box starts on the 20-unit grid: footer 1 + text box 6, and its bottom margin */
+  --text-box-top: calc(100% - 7 * var(--card-unit) - 4px);
+  --sink: linear-gradient(
+    to bottom,
+    #000 calc(var(--text-box-top) + 6px),
+    transparent calc(var(--text-box-top) + 18px)
+  );
+
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+  -webkit-mask-image: var(--sink);
+  mask-image: var(--sink);
+}
