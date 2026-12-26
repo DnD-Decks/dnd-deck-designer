@@ -21,6 +21,7 @@ import { lookup } from "../../lib/lookup.ts";
 
 import type { ActionTiming } from "src/models/actions/combat.model";
 import type { CharacterClass } from "src/models/class/classes.model";
+import type { Provenance } from "src/models/provenance/provenance.model";
 
 /** What a class does with a resource: the resource card is the token, this card spends it. */
 export type ClassAction = {
@@ -32,6 +33,7 @@ export type ClassAction = {
   range: string;
   duration: string;
   description: string;
+  provenance?: Provenance;
 };
 
 const CLASS_DATA: Partial<Record<CharacterClass, ClassAction[]>> = {

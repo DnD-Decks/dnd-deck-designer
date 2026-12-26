@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { describe, expect, test } from "vitest";
 
 import { classes } from "src/models/class/classes.model.ts";
@@ -56,4 +57,47 @@ describe("resources.recharges()", () => {
   test("an unknown resource throws", () => {
     expect(() => resources.get({ id: "nope" })).toThrow("Unknown resource: nope");
   });
+});
+
+test("warlock reaches two level-two Pact Magic slots, without ordinary spell slots", () => {
+  const cards = resources.findAll({ cls: "warlock", level: 3 });
+  const mana = cards.find((card) => card.id === "warlock-mana");
+  assert.deepEqual(mana?.copies, { "short-rest": 2 });
+  assert.equal(mana?.mana, 2);
+  assert.ok(!cards.some((card) => card.name === "Level 2 Mana"));
+  assert.ok(cards.some((card) => card.name === "Magical Cunning"));
+});
+
+test("level-three full casters have four first-level and two second-level slots", () => {
+  for (const cls of ["bard", "cleric", "druid", "sorcerer", "wizard"] as const) {
+    const cards = resources.findAll({ cls, level: 3 });
+    assert.equal(cards.find((card) => card.id === `${cls}-mana`)?.copies["long-rest"], 4, cls);
+    assert.equal(cards.find((card) => card.id === `${cls}-mana-2`)?.copies["long-rest"], 2, cls);
+  }
+});
+
+test("half casters retain only first-level slots through level three", () => {
+  for (const cls of ["paladin", "ranger"] as const) {
+    const cards = resources.findAll({ cls, level: 3 });
+    assert.equal(cards.find((card) => card.id === `${cls}-mana`)?.copies["long-rest"], 3);
+    assert.ok(!cards.some((card) => card.id === `${cls}-mana-2`));
+  }
+});
+
+test("level-three resources use SRD pool sizes", () => {
+  for (const [cls, id, copies] of [
+    ["barbarian", "rage", { "short-rest": 1, "long-rest": 2 }],
+    ["cleric", "channel-divinity", { "short-rest": 1, "long-rest": 1 }],
+    ["druid", "wild-shape", { "short-rest": 1, "long-rest": 1 }],
+    ["monk", "focus-points", { "short-rest": 3 }],
+    ["paladin", "lay-on-hands", { "long-rest": 15 }],
+    ["paladin", "channel-divinity", { "short-rest": 1, "long-rest": 1 }],
+    ["sorcerer", "sorcery-points", { "long-rest": 3 }],
+  ] as const) {
+    assert.deepEqual(
+      resources.findAll({ cls, level: 3 }).find((card) => card.id === `${cls}-${id}`)?.copies,
+      copies,
+      `${cls} ${id}`
+    );
+  }
 });
