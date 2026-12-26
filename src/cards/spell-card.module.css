@@ -23,7 +23,7 @@
 /* ── Panels over the painting ────────────────────────────────────────────── */
 /* Every text block is a frosted panel: tinted, translucent, blurred — never opaque. */
 .titleBar,
-.typeLine,
+.typeLine::before,
 .textBox,
 .statStrip,
 .costRail {
@@ -117,22 +117,40 @@
 }
 
 /* ── Type line ───────────────────────────────────────────────────────────── */
+/* The bar is a pseudo-element so the art overlay fits between it and its text. */
 .typeLine {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 2px 8px;
-  background: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--card-color) 80%, #000) var(--panel-bar),
-    transparent
-  );
   color: var(--text-hi);
   font-size: 8.5px;
   font-style: italic;
   letter-spacing: 0.05em;
   height: var(--card-unit);
   flex-shrink: 0;
+}
+
+.typeLine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--card-color) 80%, #000) var(--panel-bar),
+    transparent
+  );
+}
+
+.typeLine > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* the text can land on a light part of the figure */
+.card:has([data-cutout]) .typeLine > * {
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.6);
 }
 
 .range {

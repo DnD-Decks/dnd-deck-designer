@@ -2,7 +2,24 @@ import { useState } from "react";
 import styles from "./card-art.module.css";
 
 // made with `pnpm image:slice`; listed here so the other cards never ask for a missing file
-const CUTOUTS = new Set(["weapon-greatsword"]);
+const CUTOUTS = new Set([
+  "bard-bardic-inspiration",
+  "blade-ward",
+  "eldritch-blast",
+  "fighter-second-wind",
+  "fire-bolt",
+  "message",
+  "sorcerer-innate-sorcery",
+  "true-strike",
+  "vicious-mockery",
+  "weapon-glaive",
+  "weapon-greatsword",
+  "weapon-heavy-crossbow",
+  "weapon-longbow",
+]);
+
+// these reach further into the text box, where nothing is written under them
+const DEEP = new Set(["weapon-greatsword"]);
 
 type Props = { assetId: string };
 
@@ -19,6 +36,7 @@ export function CardArtOverlay({ assetId }: Props) {
       loading="lazy"
       decoding="async"
       className={`${styles.art} ${styles.overlay}`}
+      data-cutout={DEEP.has(assetId) ? "deep" : "plain"}
       onError={() => setMissing(assetId)}
     />
   );
