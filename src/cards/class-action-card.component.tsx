@@ -3,6 +3,7 @@ import { Icon } from "src/lib/icon.component";
 import { ACTION_TIMING_ICONS, ACTION_TIMING_LABELS } from "src/models/actions/combat.model";
 import type { ClassAction } from "src/models/class-actions/class-actions.model";
 import { resources } from "src/models/resources/resources.model";
+import { CardArtOverlay } from "./card-art-overlay.component";
 import { CardArt } from "./card-art.component";
 import { CardRange } from "./card-range.component";
 import { CardStatFooter } from "./card-stat-footer.component";
@@ -62,6 +63,7 @@ export function ClassActionCard({ action }: Props) {
       </div>
 
       <CardStatFooter duration={action.duration} />
+      <CardArtOverlay assetId={action.id} />
     </article>
   );
 }

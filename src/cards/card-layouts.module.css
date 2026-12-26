@@ -40,3 +40,11 @@
   font-size: 0.8rem;
   color: var(--text-mid);
 }
+
+.flat {
+  align-self: flex-start;
+}
+
+.flat img[src$=".overlay.png"] {
+  display: none;
+}

@@ -7,6 +7,7 @@ import {
   actionIcon,
 } from "src/models/spells/spell-icon.model";
 import type { Spell } from "src/models/spells/spells.model";
+import { CardArtOverlay } from "./card-art-overlay.component";
 import { CardArt } from "./card-art.component";
 import { CardHeaderDamage } from "./card-header-damage.component";
 import { CardRange } from "./card-range.component";
@@ -98,6 +99,7 @@ export function SpellCard({ spell }: Props) {
       </div>
 
       <CardStatFooter duration={spell.duration} save={spell.save} />
+      <CardArtOverlay assetId={spell.id} />
     </article>
   );
 }

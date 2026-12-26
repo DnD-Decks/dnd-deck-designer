@@ -1,6 +1,7 @@
 import { type CSSProperties, useId } from "react";
 import { weaponMastery } from "src/models/gear/weapon-mastery.model";
 import type { Weapon, WeaponPropertyRef } from "src/models/gear/weapons.model";
+import { CardArtOverlay } from "./card-art-overlay.component";
 import { CardArt } from "./card-art.component";
 import { CardHeaderDamage } from "./card-header-damage.component";
 import { CardRange } from "./card-range.component";
@@ -85,6 +86,7 @@ export function WeaponCard({ weapon }: Props) {
           </ul>
         )}
       </div>
+      <CardArtOverlay assetId={`weapon-${weapon.id}`} />
     </article>
   );
 }

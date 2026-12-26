@@ -75,7 +75,7 @@ const sections = () => [
   {
     title: "Weapons",
     specimens: [
-      weapon({ id: "greatsword", why: "melee" }),
+      weapon({ id: "greatsword", why: "melee, layered art" }),
       weapon({ id: "longbow", why: "ranged" }),
     ],
   },
@@ -135,6 +135,13 @@ export function CardLayoutsPage() {
           </div>
         </section>
       ))}
+      <section className={styles.section} aria-label="Flat art">
+        <h2 className={styles.title}>Flat art</h2>
+        <figure className={`${styles.specimen} ${styles.flat}`}>
+          <DeckCardFace card={weapon({ id: "greatsword", why: "" }).card} />
+          <figcaption className={styles.why}>the greatsword without its overlay</figcaption>
+        </figure>
+      </section>
       {spotlight}
     </main>
   );
