@@ -53,6 +53,13 @@ const sections = () => [
     specimens: [
       spell({ id: "fire-bolt", why: "baseline: cantrip, damage" }),
       spell({ id: "vicious-mockery", why: "cantrip, save + damage" }),
+      spell({ id: "blade-ward", why: "layered art" }),
+      spell({ id: "eldritch-blast", why: "layered art" }),
+      spell({ id: "message", why: "layered art" }),
+      spell({ id: "true-strike", why: "layered art" }),
+      spell({ id: "charm-person", why: "layered art" }),
+      spell({ id: "healing-word", why: "layered art" }),
+      spell({ id: "dancing-lights", why: "flat: its figure is under the text" }),
       spell({ id: "chromatic-orb", why: "level 1, damage" }),
       spell({ id: "color-spray", why: "level 1, save" }),
       spell({ id: "fog-cloud", why: "concentration" }),
@@ -76,7 +83,10 @@ const sections = () => [
     title: "Weapons",
     specimens: [
       weapon({ id: "greatsword", why: "melee, layered art" }),
-      weapon({ id: "longbow", why: "ranged" }),
+      weapon({ id: "longbow", why: "ranged, layered art" }),
+      weapon({ id: "glaive", why: "layered art" }),
+      weapon({ id: "heavy-crossbow", why: "layered art, long name" }),
+      weapon({ id: "lance", why: "layered art" }),
     ],
   },
   {
@@ -98,6 +108,7 @@ const sections = () => [
     specimens: [
       action({ id: "fighter-second-wind", why: "spends 1 Second Wind" }),
       action({ id: "bard-bardic-inspiration", why: "spends 1 Bardic Inspiration" }),
+      action({ id: "sorcerer-innate-sorcery", why: "layered art" }),
       action({ id: "paladin-lay-on-hands", why: "spends ×X: longest text" }),
     ],
   },
@@ -106,6 +117,14 @@ const sections = () => [
     specimens: [
       ...feat({ cls: "rogue", id: "rogue-sneak-attack", why: "class feature" }),
       ...feat({ cls: "fighter", id: "fighter-fighting-style", why: "class feature" }),
+      ...feat({ cls: "rogue", id: "rogue-thieves-cant", why: "layered art" }),
+      ...feat({ cls: "rogue", id: "rogue-weapon-mastery", why: "layered art" }),
+      ...feat({
+        cls: "warlock",
+        id: "warlock-eldritch-invocations",
+        why: "flat: its figure reaches no bar",
+      }),
+      ...feat({ cls: "wizard", id: "wizard-arcane-recovery", why: "layered art" }),
     ],
   },
 ];

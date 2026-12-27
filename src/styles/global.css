@@ -73,6 +73,7 @@
      header 2.5 · picture 8.5 · info 1 · text box 6 · footer 1 · borders and gaps 1 */
   --card-unit: calc(var(--card-height) / 20);
   --card-header-height: calc(2.5 * var(--card-unit));
+  --card-header-lift: 3px; /* the header's text sits this much above its middle: room for the art below */
   /* frosted panels over the painting, shared by every card: how much each one lets through */
   --panel-blur: 14px;
   --panel-bar: 65%; /* header, info line, footer */

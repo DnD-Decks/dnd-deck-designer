@@ -9,21 +9,35 @@
   pointer-events: none;
 }
 
-/* Same frame as the painting, so the two line up. It covers the info bar, not its text, and fades
-   out at the text box; the title bar is raised, so it stays on top. */
+/* Same frame as the painting, so the two line up. It comes out over the lower edge of the
+   title bar, below the name's line, and over the info bar, not its text; it fades out at the text
+   box. The cost rail is raised, so it stays on top. */
 .overlay {
   --overlay-sink: 5px;
+  /* the name and the damage sit above this line: nothing is painted behind them */
+  --overlay-rise: calc(0.7 * var(--card-header-height) - var(--card-header-lift));
   /* on the 20-unit grid: footer 1 + text box 6, and its bottom margin; a card with a taller text box needs its own */
   --text-box-top: calc(100% - 7 * var(--card-unit) - 4px);
-  --sink: linear-gradient(
+  --fade: linear-gradient(
     to bottom,
+    transparent var(--overlay-rise),
+    #000 calc(var(--overlay-rise) + 8px),
     #000 calc(var(--text-box-top) + var(--overlay-sink) - 12px),
     transparent calc(var(--text-box-top) + var(--overlay-sink))
   );
 
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
-  -webkit-mask-image: var(--sink);
-  mask-image: var(--sink);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+
+.overlay[data-rise="full"] {
+  --overlay-rise: -8px;
+}
+
+/* the card raises its text box above the figure, whatever its height */
+.overlay[data-under-text="true"] {
+  --text-box-top: calc(100% + 12px);
 }
 
 .overlay[data-cutout="deep"] {
