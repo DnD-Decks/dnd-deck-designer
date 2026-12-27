@@ -21,11 +21,12 @@ describe("<FeatCard />", () => {
   test("shows the visible facts: class badge, source and description", () => {
     render(<FeatCard feat={arcaneRecovery} />);
 
-    // presentational images: the class badge and the background painting
+    // presentational images: the class badge, the background painting and its cutout
     const sources = screen
       .getAllByRole("presentation", { hidden: true })
       .map((img) => img.getAttribute("src"));
     expect(sources).toContain("/icons/class-wizard.png");
+    expect(sources).toContain("/art/wizard-arcane-recovery.overlay.png");
     screen.getByText("Wizard Level 1");
     screen.getByText(arcaneRecovery.description.slice(0, 20), { exact: false });
   });

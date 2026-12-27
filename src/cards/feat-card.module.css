@@ -1,6 +1,7 @@
 /* landscape orientation — swapped poker dimensions */
 .card {
   --feat-color: var(--card-blue);
+  --card-header-height: 45px;
 
   width: var(--card-height);
   height: var(--card-width);
@@ -19,12 +20,36 @@
 }
 
 /* ── Panels over the painting ────────────────────────────────────────────── */
-.header,
-.typeLine,
+.header::before,
+.typeLine::before,
 .textBox {
   position: relative;
   backdrop-filter: blur(var(--panel-blur));
   -webkit-backdrop-filter: blur(var(--panel-blur));
+}
+
+/* Each bar is a pseudo-element so the art overlay fits between it and its text. */
+.header,
+.typeLine {
+  position: relative;
+}
+
+.header::before,
+.typeLine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.header > *,
+.typeLine > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* the text can land on a light part of the figure */
+.card:has([data-cutout]) :is(.header, .typeLine) > * {
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.6);
 }
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
@@ -32,14 +57,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 8px;
-  background: color-mix(in srgb, var(--feat-color) var(--panel-bar), transparent);
+  padding: 2px 8px calc(2px + 2 * var(--card-header-lift));
   color: var(--text-hi);
-  min-height: 22px;
+  height: var(--card-header-height);
   flex-shrink: 0;
 }
 
+.header::before {
+  background: color-mix(in srgb, var(--feat-color) var(--panel-bar), transparent);
+}
+
 .name {
+  margin: 0;
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 0.04em;
@@ -71,17 +100,20 @@
 /* ── Type line ───────────────────────────────────────────────────────────── */
 .typeLine {
   padding: 2px 8px;
-  background: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--feat-color) 80%, #000) var(--panel-bar),
-    transparent
-  );
   color: var(--text-hi);
   font-size: 8.5px;
   font-style: italic;
   letter-spacing: 0.05em;
   min-height: 14px;
   flex-shrink: 0;
+}
+
+.typeLine::before {
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--feat-color) 80%, #000) var(--panel-bar),
+    transparent
+  );
 }
 
 /* ── Art window ──────────────────────────────────────────────────────────── */
@@ -93,6 +125,7 @@
 
 /* ── Text box ────────────────────────────────────────────────────────────── */
 .textBox {
+  z-index: 1; /* its height changes with the text, so the art overlay goes under it */
   flex: 0 1 auto;
   margin: 4px;
   padding: 5px 8px 4px;

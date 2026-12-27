@@ -37,7 +37,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 4px 8px 4px 10px;
+  padding: 2px 8px calc(2px + 2 * var(--card-header-lift)) 10px;
   background: color-mix(in srgb, var(--resource-color) var(--panel-bar), transparent);
   color: var(--ink-900);
   height: var(--card-header-height);

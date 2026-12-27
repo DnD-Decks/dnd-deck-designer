@@ -22,7 +22,7 @@
 
 /* ── Panels over the painting ────────────────────────────────────────────── */
 /* Every text block is a frosted panel: tinted, translucent, blurred — never opaque. */
-.titleBar,
+.titleBar::before,
 .typeLine::before,
 .textBox,
 .statStrip,
@@ -32,17 +32,43 @@
   -webkit-backdrop-filter: blur(var(--panel-blur));
 }
 
-/* ── Title bar ───────────────────────────────────────────────────────────── */
+/* ── Title bar and type line ─────────────────────────────────────────────── */
+/* Each bar is a pseudo-element so the art overlay fits between it and its text. */
+.titleBar,
+.typeLine {
+  position: relative;
+}
+
+.titleBar::before,
+.typeLine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.titleBar > *,
+.typeLine > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* the text can land on a light part of the figure */
+.card:has([data-cutout]) :is(.titleBar, .typeLine) > * {
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+
 .titleBar {
-  z-index: 1; /* the art overlay stays below it */
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 6px 4px 8px;
-  background: color-mix(in srgb, var(--card-color) var(--panel-bar), transparent);
+  padding: 2px 6px calc(2px + 2 * var(--card-header-lift)) 8px;
   color: var(--text-hi);
   height: var(--card-header-height);
   flex-shrink: 0;
+}
+
+.titleBar::before {
+  background: color-mix(in srgb, var(--card-color) var(--panel-bar), transparent);
 }
 
 .name {
@@ -66,13 +92,13 @@
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 1;
+  z-index: 2; /* always the top layer: the art overlay never covers the cost */
   width: var(--cost-rail-width);
   display: grid;
   grid-template-rows: repeat(2, 24px);
   place-items: center;
   row-gap: 6px;
-  padding: 8px 0 10px;
+  padding: calc(8px - var(--card-header-lift)) 0 10px;
   background: var(--panel-wash-bg);
   border-right: 2px solid color-mix(in srgb, var(--card-color) 55%, var(--parchment));
   border-bottom: 2px solid color-mix(in srgb, var(--card-color) 55%, var(--parchment));
@@ -117,9 +143,7 @@
 }
 
 /* ── Type line ───────────────────────────────────────────────────────────── */
-/* The bar is a pseudo-element so the art overlay fits between it and its text. */
 .typeLine {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -133,24 +157,11 @@
 }
 
 .typeLine::before {
-  content: "";
-  position: absolute;
-  inset: 0;
   background: color-mix(
     in srgb,
     color-mix(in srgb, var(--card-color) 80%, #000) var(--panel-bar),
     transparent
   );
-}
-
-.typeLine > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* the text can land on a light part of the figure */
-.card:has([data-cutout]) .typeLine > * {
-  text-shadow: 0 0 3px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.6);
 }
 
 .range {
@@ -206,6 +217,10 @@
   box-shadow: 0 0 5px 3px var(--panel-wash-bg);
   border-radius: 6px;
   gap: 4px;
+}
+
+.card:has([data-under-text="true"]) :is(.textBox, .statStrip) {
+  z-index: 1;
 }
 
 @media print {

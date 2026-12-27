@@ -131,12 +131,13 @@ Class identity lives in card *style* (§ *Deck scope*), never in shared art, so 
 
 **How a card paints it.** Every card renders `CardArt` (`src/cards/card-art.component.tsx`) as its first child: an absolutely positioned, presentational `<img>` covering the whole card (`object-fit: cover`). The chrome sits on top as **frosted panels** — tinted, translucent (`color-mix(... transparent)`), `backdrop-filter: blur` — never opaque, so the painting stays visible through the text. A transparent *art window* (fixed 26 mm on portrait cards; whatever the text panel leaves on the landscape feat card) shows it unblurred.
 
-**Layered art.** Some cards add a third layer, `CardArtOverlay`: a cutout of the painting's subject, in the same frame, that covers the info bar (not its text) and fades out at the text box. To add one:
+**Layered art.** Some cards add a third layer, `CardArtOverlay`: a cutout of the painting's subject, in the same frame, that comes out over the title bar's lower edge and the info bar, and fades out at the text box. Where the text box has no fixed height (every feat, and the spells in `TALL_TEXT`) the figure goes under it instead. The strip behind the name and the damage stays clear, so they read as on a flat card; only a figure that fits in the gap between them (`FULL_RISE`) crosses the whole title bar. The cost rail is always the top layer. To add one:
 
 1. `pnpm image:slice public/art/<asset-id>.png` writes `<asset-id>.overlay.png` beside it. `--preview` shows its edges; `--clean <px>` drops thin strands. macOS only; the PNG is committed.
 2. Add the asset id to `CUTOUTS` in `src/cards/card-art-overlay.component.tsx`.
+3. If a spell's text box is taller than the standard one, add the id to `TALL_TEXT` too.
 
-It suits a clear figure that crosses the info bar without filling it, on a card whose text box has the standard height. Cards with longer text (Chromatic Orb, Minor Illusion) don't fit yet.
+It suits a clear figure that crosses the title bar or the info bar. If it crosses neither, the cutout shows nothing (Dancing Lights, Eldritch Invocations); some paintings have no subject to cut (Fog Cloud, Light, Longstrider, Mending, Starry Wisp, Pact Magic).
 
 **Missing art degrades silently.** If both PNG and JPEG files 404, `CardArt` unmounts the image: no broken-image glyph or layout shift, and the card's colour wash (`color-mix(<kind-color> 12%, parchment)`) shows in the window. `card-art.component.test.tsx` and `spell-card.component.test.tsx` cover it.
 

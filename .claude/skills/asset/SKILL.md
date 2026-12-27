@@ -137,6 +137,17 @@ Issue body format:
 
 Print the issue URL and whether it was created, updated, skipped (closed) or already delivered.
 
+## After the art lands — layered cutout (optional)
+
+Not part of a `/asset` run: only when the user asks for layered art on a spell, weapon, class action or feat whose painting is already in `public/art/`.
+
+1. `pnpm image:slice public/art/<asset-id>.png --preview` writes `<asset-id>.overlay.png` beside the painting. macOS only. `--clean <px>` drops thin strands; `--force` replaces an existing cutout.
+2. Add the asset id to `CUTOUTS` in `src/cards/card-art-overlay.component.tsx`.
+3. If a spell's text box is taller than the standard one, add the id to `TALL_TEXT` in the same file.
+4. Look at the card: the info bar's text must stay readable over the figure. The title bar protects its own text; add the id to `FULL_RISE` only if the figure fits in the gap between the name and the damage.
+
+Which paintings suit it, and how the layers stack: `ARCHITECTURE.md` § *Art assets*.
+
 ## Batch mode — `/asset all [spells|feats|resources|masteries]`
 
 1. Build the level-1 inventory (see *Card kinds*), deduplicated by asset id; restrict to one kind when given.

@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { Icon } from "src/lib/icon.component";
 import type { Feat } from "src/models/feats/feats.model";
+import { CardArtOverlay } from "./card-art-overlay.component";
 import { CardArt } from "./card-art.component";
 import styles from "./feat-card.module.css";
 
@@ -21,13 +22,16 @@ export function FeatCard({ feat }: Props) {
         <span className={styles.source}>{feat.source}</span>
       </header>
 
-      <div className={styles.typeLine}>Class Feature</div>
+      <div className={styles.typeLine}>
+        <span>Class Feature</span>
+      </div>
 
       <div className={styles.artWindow} />
 
       <div className={styles.textBox}>
         <p>{feat.description}</p>
       </div>
+      <CardArtOverlay assetId={feat.id} underText />
     </article>
   );
 }
