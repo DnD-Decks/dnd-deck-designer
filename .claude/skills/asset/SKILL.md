@@ -14,11 +14,11 @@ Flags:
 
 ## Card kinds and asset identity
 
-Every card the deck renders (`src/decks/deck.model.ts` → `DeckCard`) gets exactly one asset. The asset id is the file name under `public/art/<asset-id>.png`.
+Every card the deck renders (`src/decks/deck.model.ts` → `DeckCard`) gets exactly one asset. The asset id is the file name under `public/art/`: `<asset-id>.png` or `<asset-id>.jpg`. A contribution is never WebP; those are copies we make from it.
 
 | Kind | Data | Asset id | Orientation | Shared across classes? |
 | --- | --- | --- | --- | --- |
-| spell | `src/data/spells/spells-level-*.json` (objects keyed by spell id) | `<spell-id>` — `fire-bolt` | portrait 5:7 | yes: one painting per spell, Wizard and Sorcerer both use `fire-bolt.png`. Never create per-class variants. |
+| spell | `src/data/spells/spells-level-*.json` (objects keyed by spell id) | `<spell-id>` — `fire-bolt` | portrait 5:7 | yes: one painting per spell, Wizard and Sorcerer both use the `fire-bolt` painting. Never create per-class variants. |
 | feat (class feature) | `src/data/feats/<class>-feats.json` (arrays) | the JSON `id`, already class-prefixed — `rogue-sneak-attack` | **landscape 7:5** | no: `wizard-spellcasting` and `cleric-spellcasting` are different paintings (their text and imagery differ). |
 | resource (token) | `src/data/resources/<class>-resources.json` (arrays) | `resource-<id>` — `resource-barbarian-rage`; every mana resource shares `resource-mana` | portrait 5:7 | no, except mana. |
 | class action | `src/data/class-actions/<class>-class-actions.json` (arrays) | the JSON `id`, the same as the resource it spends — `barbarian-rage` | portrait 5:7 | no. |
@@ -79,7 +79,7 @@ Title, per kind — the class makes feat and resource titles unique:
 | class action | ``[asset]: `Rage` barbarian class action`` |
 | weapon | ``[asset]: `Longsword` weapon`` |
 
-Skip entirely (report "already delivered") when `public/art/<asset-id>.png` exists.
+Skip entirely (report "already delivered") when `public/art/<asset-id>.png` or `.jpg` exists.
 
 Check for an existing issue, open or closed:
 
@@ -129,7 +129,7 @@ Issue body format:
 
 ## Acceptance criteria
 
-- [ ] PR adds `public/art/<asset-id>.png` — <5:7 portrait, ≥ 750 × 1050 px | 7:5 landscape, ≥ 1050 × 750 px>
+- [ ] PR adds `public/art/<asset-id>.png` or `.jpg` (not WebP) — <5:7 portrait, ≥ 720 × 1008 px | 7:5 landscape, ≥ 1008 × 720 px>
 - [ ] PR body references `Closes #<this issue number>`
 ```
 
@@ -141,7 +141,7 @@ Print the issue URL and whether it was created, updated, skipped (closed) or alr
 
 Not part of a `/asset` run: only when the user asks for layered art on a spell, weapon, class action or feat whose painting is already in `public/art/`.
 
-1. `pnpm image:slice public/art/<asset-id>.png --preview` writes `<asset-id>.overlay.webp` beside the painting. macOS only, and it needs `brew install webp`. `--clean <px>` drops thin strands; `--force` replaces an existing cutout.
+1. `pnpm image:slice <painting> --preview` (PNG or JPEG) writes `<asset-id>.overlay.webp` beside the painting. macOS only, and it needs `brew install webp`. `--clean <px>` drops thin strands; `--force` replaces an existing cutout.
 2. Add the asset id to `CUTOUTS` in `src/cards/card-art-overlay.component.tsx`.
 3. If a spell's text box is taller than the standard one, add the id to `TALL_TEXT` in the same file.
 4. Look at the card: the info bar's text must stay readable over the figure. The title bar protects its own text; add the id to `FULL_RISE` only if the figure fits in the gap between the name and the damage.
@@ -151,7 +151,7 @@ Which paintings suit it, and how the layers stack: `ARCHITECTURE.md` § *Art ass
 ## Batch mode — `/asset all [spells|feats|resources|masteries]`
 
 1. Build the level-1 inventory (see *Card kinds*), deduplicated by asset id; restrict to one kind when given.
-2. Print the inventory as a table (`asset id · kind · name · status`) with the count **before** touching GitHub. Status is one of `delivered` (PNG exists), `open #N`, `closed #N`, `missing`. Fetch issue state once with `gh issue list --state all --label ASSET --limit 500 --json number,title,state` and match titles locally — do not query per card.
+2. Print the inventory as a table (`asset id · kind · name · status`) with the count **before** touching GitHub. Status is one of `delivered` (PNG or JPEG exists), `open #N`, `closed #N`, `missing`. Fetch issue state once with `gh issue list --state all --label ASSET --limit 500 --json number,title,state` and match titles locally — do not query per card.
 3. Run steps 2–5 for every `missing` card, and step 4's *update* path for every `open` one so it carries the current template. Never touch `delivered` or `closed` ones.
 4. Finish with totals: created / updated / skipped / delivered.
 
