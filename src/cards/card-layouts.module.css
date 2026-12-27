@@ -45,6 +45,6 @@
   align-self: flex-start;
 }
 
-.flat img[src$=".overlay.png"] {
+.flat img[src$=".overlay.webp"] {
   display: none;
 }

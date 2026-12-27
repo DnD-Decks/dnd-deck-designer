@@ -2,9 +2,10 @@
 // Cuts the subject out of a card painting, for the layer that comes out over the frame.
 // Run: pnpm image:slice public/art/weapon-greatsword.png
 // macOS 14+ with the Xcode command line tools: the Vision framework finds the subject.
+// The cutout is WebP, about six times lighter than PNG; cwebp comes from `brew install webp`.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +17,7 @@ const CACHE = path.join(HERE, "../../node_modules/.cache/image-slice");
 
 const USAGE = `Usage: pnpm image:slice <image> [options]
 
-  --out <path>  where to write the cutout (default: <image>.overlay.png, beside the image)
+  --out <path>  where to write the cutout (default: <image>.overlay.webp, beside the image)
   --clean <px>  drop strands thinner than this, such as light trails (default: 0, keep all)
   --preview     also write the cutout on bright pink, to check its edges
   --force       overwrite an existing cutout
@@ -66,6 +67,19 @@ function cutter() {
   return binary;
 }
 
+// sharp_yuv keeps thin coloured lines crisp; the transparency is lossless
+function toWebp({ png, webp }) {
+  const options = ["-quiet", "-q", "90", "-alpha_q", "100", "-sharp_yuv", "-m", "6"];
+  try {
+    execFileSync("cwebp", [...options, png, "-o", webp], {
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+  } catch (error) {
+    if (error.code === "ENOENT") console.error("cwebp not found. Install it: brew install webp");
+    throw error;
+  }
+}
+
 const { values, positionals } = readArgs();
 if (values.help) {
   console.log(USAGE);
@@ -78,8 +92,8 @@ const [input] = positionals;
 if (!existsSync(input)) fail(`No such image: ${input}`);
 
 const { dir, name } = path.parse(input);
-const out = values.out ?? path.join(dir, `${name}.overlay.png`);
-if (path.extname(out) !== ".png") fail("--out must end in .png: the cutout is transparent.");
+const out = values.out ?? path.join(dir, `${name}.overlay.webp`);
+if (path.extname(out) !== ".webp") fail("--out must end in .webp.");
 if (path.resolve(out) === path.resolve(input)) fail("--out is the painting itself.");
 if (existsSync(out) && !values.force) fail(`${out} already exists. Use --force to overwrite it.`);
 
@@ -87,17 +101,21 @@ const clean = Number(values.clean);
 if (!(clean >= 0 && clean <= 100)) fail("--clean must be a number of pixels, 0 to 100.");
 
 const preview = path.join(tmpdir(), `${name}.preview.png`);
+const png = path.join(tmpdir(), `${name}.${process.pid}.cutout.png`);
 try {
   const size = execFileSync(
     cutter(),
-    [input, out, String(clean), ...(values.preview ? [preview] : [])],
+    [input, png, String(clean), ...(values.preview ? [preview] : [])],
     {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "inherit"],
     }
   );
+  toWebp({ png, webp: out });
   console.log(`${out} (${size.trim()})`);
   if (values.preview) console.log(`preview: ${preview}`);
 } catch {
-  process.exit(1);
+  process.exitCode = 1;
+} finally {
+  rmSync(png, { force: true });
 }

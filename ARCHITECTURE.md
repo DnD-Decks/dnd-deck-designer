@@ -133,7 +133,7 @@ Class identity lives in card *style* (§ *Deck scope*), never in shared art, so 
 
 **Layered art.** Some cards add a third layer, `CardArtOverlay`: a cutout of the painting's subject, in the same frame, that comes out over the title bar's lower edge and the info bar, and fades out at the text box. Where the text box has no fixed height (every feat, and the spells in `TALL_TEXT`) the figure goes under it instead. The strip behind the name and the damage stays clear, so they read as on a flat card; only a figure that fits in the gap between them (`FULL_RISE`) crosses the whole title bar. The cost rail is always the top layer. To add one:
 
-1. `pnpm image:slice public/art/<asset-id>.png` writes `<asset-id>.overlay.png` beside it. `--preview` shows its edges; `--clean <px>` drops thin strands. macOS only; the PNG is committed.
+1. `pnpm image:slice public/art/<asset-id>.png` writes `<asset-id>.overlay.webp` beside it. `--preview` shows its edges; `--clean <px>` drops thin strands. macOS only, with `brew install webp`; the WebP is committed.
 2. Add the asset id to `CUTOUTS` in `src/cards/card-art-overlay.component.tsx`.
 3. If a spell's text box is taller than the standard one, add the id to `TALL_TEXT` too.
 

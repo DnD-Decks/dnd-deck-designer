@@ -26,7 +26,7 @@ describe("<FeatCard />", () => {
       .getAllByRole("presentation", { hidden: true })
       .map((img) => img.getAttribute("src"));
     expect(sources).toContain("/icons/class-wizard.png");
-    expect(sources).toContain("/art/wizard-arcane-recovery.overlay.png");
+    expect(sources).toContain("/art/wizard-arcane-recovery.overlay.webp");
     screen.getByText("Wizard Level 1");
     screen.getByText(arcaneRecovery.description.slice(0, 20), { exact: false });
   });

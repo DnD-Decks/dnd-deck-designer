@@ -49,7 +49,7 @@ export function CardArtOverlay({ assetId, underText = TALL_TEXT.has(assetId) }: 
 
   return (
     <img
-      src={`/art/${assetId}.overlay.png`}
+      src={`/art/${assetId}.overlay.webp`}
       alt=""
       aria-hidden="true"
       loading="lazy"
