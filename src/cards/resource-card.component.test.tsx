@@ -1,8 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { resources } from "src/models/resources/resources.model";
 import type { RestType } from "src/models/rest/rest-actions.model";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { ResourceCard } from "./resource-card.component.tsx";
+
+// no token is painted yet: pretend every painting exists, to see which one the card asks for
+vi.mock("src/cards/card-art.manifest", () => ({
+  art: { painting: (assetId: string) => `/art/${assetId}.webp` },
+}));
 
 const secondWind = resources.get({ id: "fighter-second-wind" });
 const wizardMana = resources.get({ id: "wizard-mana" });
@@ -25,12 +30,12 @@ describe("<ResourceCard />", () => {
     {
       label: "a token paints resource-<id>",
       resource: secondWind,
-      expected: "/art/resource-fighter-second-wind.png",
+      expected: "/art/resource-fighter-second-wind.webp",
     },
     {
       label: "every mana token shares one painting",
       resource: wizardMana,
-      expected: "/art/resource-mana.png",
+      expected: "/art/resource-mana.webp",
     },
   ].forEach(({ label, resource, expected }) => {
     test(label, () => {

@@ -142,9 +142,8 @@ Print the issue URL and whether it was created, updated, skipped (closed) or alr
 Not part of a `/asset` run: only when the user asks for layered art on a spell, weapon, class action or feat whose painting is already in `public/art/`.
 
 1. `pnpm image:slice <painting> --preview` (PNG or JPEG) writes `<asset-id>.overlay.webp` beside the painting. macOS only, and it needs `brew install webp`. `--clean <px>` drops thin strands; `--force` replaces an existing cutout.
-2. Add the asset id to `CUTOUTS` in `src/cards/card-art-overlay.component.tsx`.
-3. If a spell's text box is taller than the standard one, add the id to `TALL_TEXT` in the same file.
-4. Look at the card: the info bar's text must stay readable over the figure. The title bar protects its own text; add the id to `FULL_RISE` only if the figure fits in the gap between the name and the damage.
+2. If a spell's text box is taller than the standard one, add the id to `TALL_TEXT` in `src/cards/card-art-overlay.component.tsx`.
+3. Look at the card: the info bar's text must stay readable over the figure. The title bar protects its own text; add the id to `FULL_RISE` only if the figure fits in the gap between the name and the damage.
 
 Which paintings suit it, and how the layers stack: `ARCHITECTURE.md` § *Art assets*.
 

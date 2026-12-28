@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { art } from "./card-art.manifest";
 import styles from "./card-art.module.css";
 
 type Props = {
@@ -8,24 +9,23 @@ type Props = {
 
 /**
  * Full-card background painting. The card's chrome sits on top of it.
- * When the file is missing the image unmounts itself, so the card's colour
- * wash shows through — no broken-image glyph, no layout shift.
+ * Without a painting there is no image, so the card's colour wash shows
+ * through — no broken-image glyph, no layout shift.
  */
 export function CardArt({ assetId }: Props) {
-  const [fallback, setFallback] = useState({ assetId, format: "png", missing: false });
-  const current =
-    fallback.assetId === assetId ? fallback : { assetId, format: "png", missing: false };
-  if (current.missing) return null;
+  const [failed, setFailed] = useState<string>();
+  const src = art.painting(assetId);
+  if (!src || failed === src) return null;
 
   return (
     <img
-      src={`/art/${assetId}.${current.format}`}
+      src={src}
       alt=""
       aria-hidden="true"
       loading="lazy"
       decoding="async"
       className={styles.art}
-      onError={() => setFallback({ assetId, format: "jpg", missing: current.format === "jpg" })}
+      onError={() => setFailed(src)}
     />
   );
 }
