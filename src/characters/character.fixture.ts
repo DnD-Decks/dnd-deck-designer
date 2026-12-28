@@ -15,3 +15,15 @@ export const elminster = (): Character => ({
   level: 1,
   picks: {},
 });
+
+export const tactician = (): Character => ({
+  id: "bm1",
+  name: "Tactician",
+  cls: "fighter",
+  level: 3,
+  subclass: "battle-master",
+  picks: {
+    weapons: ["longsword", "dagger", "shortbow"],
+    maneuvers: ["fighter-precision-attack", "fighter-riposte", "fighter-trip-attack"],
+  },
+});

@@ -9,7 +9,7 @@ const arcaneRecovery = feats
 if (!arcaneRecovery) throw new Error("fixture missing: wizard-arcane-recovery");
 
 describe("<FeatCard />", () => {
-  test("the card is an article labeled by the feat name only (badge is decorative)", () => {
+  test("the card is an article named by the feat alone, with the badge left out", () => {
     render(<FeatCard feat={arcaneRecovery} />);
 
     screen.getByRole("article", { name: "Arcane Recovery" });

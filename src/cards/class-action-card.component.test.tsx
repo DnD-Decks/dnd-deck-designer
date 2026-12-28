@@ -11,26 +11,25 @@ const costNames = () =>
     .map((img) => img.getAttribute("alt"));
 
 describe("<ClassActionCard />", () => {
-  test("the card is an article labeled by the action name", () => {
-    render(<ClassActionCard action={actionOf("fighter-second-wind")} />);
-    screen.getByRole("article", { name: "Second Wind" });
+  test("the card is an article named by the action, with its range and duration", () => {
+    render(<ClassActionCard action={actionOf("paladin-lay-on-hands")} />);
+
+    const card = within(screen.getByRole("article", { name: "Lay on Hands" }));
+    card.getByText("Touch");
+    card.getByText("Instantaneous");
   });
 
   test("the cost rail shows the timing and the resource it spends", () => {
     render(<ClassActionCard action={actionOf("fighter-second-wind")} />);
+
     expect(costNames()).toEqual(["Bonus Action", "Second Wind"]);
     expect(screen.queryByText(/^×/)).toBeNull();
   });
 
   test("an open amount reads ×X under the resource", () => {
     render(<ClassActionCard action={actionOf("paladin-lay-on-hands")} />);
+
     expect(costNames()).toEqual(["Bonus Action", "Lay on Hands"]);
     screen.getByText("×X");
-  });
-
-  test("range and duration sit on the info line and the footer", () => {
-    render(<ClassActionCard action={actionOf("paladin-lay-on-hands")} />);
-    screen.getByText("Touch");
-    screen.getByText("Instantaneous");
   });
 });

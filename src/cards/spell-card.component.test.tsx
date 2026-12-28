@@ -15,13 +15,15 @@ describe("<SpellCard />", () => {
     screen.getByRole("heading", { name: "Fire Bolt", level: 3 });
   });
 
-  test.each([
+  [
     { spell: fireBolt, typeLine: "Evocation · Cantrip" },
     { spell: magicMissile, typeLine: "Evocation · Level 1" },
-  ])("the type line reads '$typeLine'", ({ spell, typeLine }) => {
-    render(<SpellCard spell={spell} />);
+  ].forEach(({ spell, typeLine }) => {
+    test(`the type line of ${spell.name} reads "${typeLine}"`, () => {
+      render(<SpellCard spell={spell} />);
 
-    screen.getByText(typeLine);
+      screen.getByText(typeLine);
+    });
   });
 
   test("concentration and ritual spells carry their tags", () => {

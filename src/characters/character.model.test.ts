@@ -1,7 +1,6 @@
-import assert from "node:assert/strict";
 import { describe, expect, test } from "vitest";
 
-import { brunhilde } from "./character.fixture.ts";
+import { brunhilde, tactician } from "./character.fixture.ts";
 import { characters } from "./character.model.ts";
 
 describe("characters.create()", () => {
@@ -22,6 +21,16 @@ describe("characters.create()", () => {
     const b = characters.create({ name: "B", cls: "fighter" });
 
     expect(a.id).not.toBe(b.id);
+  });
+});
+
+describe("characters.classLine()", () => {
+  test("names the level and the class", () => {
+    expect(characters.classLine(brunhilde())).toBe("Level 1 Fighter");
+  });
+
+  test("adds the subclass from level 3", () => {
+    expect(characters.classLine(tactician())).toBe("Level 3 Fighter · Battle Master");
   });
 });
 
@@ -65,6 +74,13 @@ describe("characters.parse()", () => {
       label: "a weapon the class cannot pick",
       value: { ...brunhilde(), picks: { weapons: ["x"] } },
     },
+    { label: "a subclass before level 3", value: { ...tactician(), level: 2 } },
+    { label: "a subclass of another class", value: { ...tactician(), cls: "rogue" } },
+    { label: "an unknown subclass", value: { ...tactician(), subclass: "eldritch-knight" } },
+    {
+      label: "a feature picked as a maneuver",
+      value: { ...tactician(), picks: { maneuvers: ["fighter-improved-critical"] } },
+    },
   ].forEach(({ label, value }) =>
     test(`rejects ${label}`, () => {
       expect(characters.parse(value)).toBeUndefined();
@@ -79,55 +95,32 @@ describe("characters.toShareCode()", () => {
 });
 
 describe("characters.fromShareCode()", () => {
-  test.each([2, 3] as const)("round-trips a level-%i build", (level) => {
-    const hero = { ...brunhilde(), level };
-    assert.deepEqual(characters.parse(hero), hero);
-    const imported = characters.fromShareCode(characters.toShareCode(hero));
-    assert.deepEqual({ ...imported, id: hero.id }, hero);
-  });
+  [
+    { label: "a level-1 build", hero: brunhilde() },
+    {
+      label: "a level-3 druid's land",
+      hero: { ...brunhilde(), cls: "druid", level: 3, land: "arid", picks: {} } as const,
+    },
+    { label: "a Battle Master's subclass and maneuvers", hero: tactician() },
+    {
+      label: "custom cards",
+      hero: {
+        ...brunhilde(),
+        picks: { ...brunhilde().picks, custom: ["spell-cure-wounds", "feat-rogue-sneak-attack"] },
+      },
+    },
+  ].forEach(({ label, hero }) => {
+    test(`restores ${label}`, () => {
+      const imported = characters.fromShareCode(characters.toShareCode(hero));
 
-  test("preserves a level-three druid's daily land choice", () => {
-    const hero = {
-      ...brunhilde(),
-      cls: "druid" as const,
-      level: 3 as const,
-      land: "arid" as const,
-      picks: {},
-    };
-    assert.deepEqual(characters.parse(hero), hero);
-    const imported = characters.fromShareCode(characters.toShareCode(hero));
-    assert.equal(imported?.land, "arid");
-    assert.equal(imported?.level, 3);
-  });
-  test("round-trips the build under a new id", () => {
-    const imported = characters.fromShareCode(characters.toShareCode(brunhilde()));
-
-    expect({ ...imported, id: "new" }).toEqual({
-      id: "new",
-      name: "Brünhilde",
-      cls: "fighter",
-      level: 1,
-      picks: { weapons: ["longsword", "shortbow", "dagger"] },
+      expect(imported).toEqual({ ...hero, id: expect.any(String) });
     });
-    expect(imported?.id).not.toBe("f1");
   });
 
-  test("round-trips custom card keys", () => {
-    const hero = {
-      ...brunhilde(),
-      picks: { ...brunhilde().picks, custom: ["spell-cure-wounds", "feat-rogue-sneak-attack"] },
-    };
-
-    const imported = characters.fromShareCode(characters.toShareCode(hero));
-
-    expect(imported?.picks.custom).toEqual(["spell-cure-wounds", "feat-rogue-sneak-attack"]);
-  });
-
-  test("a payload without custom still parses", () => {
+  test("gives the imported character its own id", () => {
     const imported = characters.fromShareCode(characters.toShareCode(brunhilde()));
 
-    expect(imported?.picks.custom).toBeUndefined();
-    expect(imported?.picks.weapons).toEqual(["longsword", "shortbow", "dagger"]);
+    expect(imported?.id).not.toBe("f1");
   });
 
   [
