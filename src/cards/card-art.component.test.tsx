@@ -3,31 +3,25 @@ import { describe, expect, test } from "vitest";
 import { CardArt } from "./card-art.component.tsx";
 
 // alt="" makes the painting presentational: the card heading already names the card
-const painting = () => screen.getByRole("presentation", { hidden: true });
+const painting = () => screen.queryByRole("presentation", { hidden: true });
 
 describe("<CardArt />", () => {
-  test("paints public/art/<assetId>.png as a decorative image", () => {
+  test("paints the card's art as a decorative image", () => {
     render(<CardArt assetId="fire-bolt" />);
-    expect(painting().getAttribute("src")).toBe("/art/fire-bolt.png");
+    expect(painting()?.getAttribute("src")).toBe("/art/fire-bolt.webp");
   });
 
-  test("a JPEG draft is used when PNG artwork is absent", () => {
-    render(<CardArt assetId="vex" />);
-    fireEvent.error(painting());
-    expect(painting().getAttribute("src")).toBe("/art/vex.jpg");
-  });
-
-  test("missing PNG and JPEG files remove the image without a broken glyph", () => {
+  test("a card without art asks for no image", () => {
     render(<CardArt assetId="not-painted-yet" />);
-    fireEvent.error(painting());
-    fireEvent.error(painting());
-    expect(screen.queryByRole("presentation", { hidden: true })).toBeNull();
+    expect(painting()).toBeNull();
   });
 
-  test("a different card starts with its own PNG lookup", () => {
-    const view = render(<CardArt assetId="vex" />);
-    fireEvent.error(painting());
-    view.rerender(<CardArt assetId="fire-bolt" />);
-    expect(painting().getAttribute("src")).toBe("/art/fire-bolt.png");
+  test("a painting that fails to load goes away, and the next card still gets its own", () => {
+    const view = render(<CardArt assetId="fire-bolt" />);
+    fireEvent.error(screen.getByRole("presentation", { hidden: true }));
+    expect(painting()).toBeNull();
+
+    view.rerender(<CardArt assetId="blade-ward" />);
+    expect(painting()?.getAttribute("src")).toBe("/art/blade-ward.webp");
   });
 });

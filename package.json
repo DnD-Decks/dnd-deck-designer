@@ -20,7 +20,8 @@
     "blue-ball": "biome check . && vitest run && tsc -b && vite build",
     "scripts:sync-srd-data": "node scripts/sync-srd-data/sync.mjs",
     "scripts:sync-bg3-icons": "node scripts/sync-bg3-icons/sync.mjs",
-    "image:slice": "node scripts/image-slice/slice.mjs"
+    "image:slice": "node scripts/image-slice/slice.mjs",
+    "image:webp": "node scripts/image-webp/webp.mjs"
   },
   "dependencies": {
     "react": "19.2.7",
