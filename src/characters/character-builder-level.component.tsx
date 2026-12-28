@@ -1,33 +1,29 @@
 import type { ChangeEvent } from "react";
+import type { Build } from "src/characters/choices.model";
 import type { CharacterClass } from "src/models/class/classes.model";
-import type { CharacterLevel, LandType, SubclassId } from "src/models/class/progression.model";
 import { progression } from "src/models/class/progression.model";
 import styles from "./character-builder.module.css";
 
-type Props = {
+type Settings = Pick<Build, "level" | "land" | "subclass">;
+
+type Props = Settings & {
   cls?: CharacterClass;
-  level: CharacterLevel;
-  land: LandType;
-  subclass: SubclassId;
-  onLevel: (level: CharacterLevel) => void;
-  onLand: (land: LandType) => void;
-  onSubclass: (subclass: SubclassId) => void;
+  onChange: (patch: Partial<Settings>) => void;
 };
 
-export function BuilderLevel({ cls, level, land, subclass, onLevel, onLand, onSubclass }: Props) {
-  const options = cls ? progression.subclasses({ cls, level }) : [];
+export function BuilderLevel({ cls, level, land, subclass, onChange }: Props) {
+  const subclasses = cls ? progression.subclasses({ cls, level }) : [];
+  const lands = cls ? progression.lands({ cls, level }) : [];
   const label = cls && progression.subclass({ cls, level, subclass });
   const chooseLevel = (event: ChangeEvent<HTMLSelectElement>) => {
     const selected = Number(event.target.value);
-    if (progression.isLevel(selected)) onLevel(selected);
+    if (progression.isLevel(selected)) onChange({ level: selected });
   };
   const chooseLand = (event: ChangeEvent<HTMLSelectElement>) => {
-    const selected = event.target.value;
-    if (progression.isLand(selected)) onLand(selected);
+    onChange({ land: lands.find((option) => option === event.target.value) });
   };
   const chooseSubclass = (event: ChangeEvent<HTMLSelectElement>) => {
-    const selected = event.target.value;
-    if (progression.isSubclass(selected)) onSubclass(selected);
+    onChange({ subclass: subclasses.find(({ id }) => id === event.target.value)?.id });
   };
 
   return (
@@ -43,11 +39,11 @@ export function BuilderLevel({ cls, level, land, subclass, onLevel, onLand, onSu
             ))}
           </select>
         </label>
-        {options.length > 0 && (
+        {subclasses.length > 0 && (
           <label className={styles.setting}>
             Subclass
             <select className={styles.select} value={subclass} onChange={chooseSubclass}>
-              {options.map((option) => (
+              {subclasses.map((option) => (
                 <option key={option.id} value={option.id}>
                   {option.label}
                 </option>
@@ -55,11 +51,11 @@ export function BuilderLevel({ cls, level, land, subclass, onLevel, onLand, onSu
             </select>
           </label>
         )}
-        {cls === "druid" && level === 3 && (
+        {lands.length > 0 && (
           <label className={styles.setting}>
             Land type
             <select className={styles.select} value={land} onChange={chooseLand}>
-              {progression.lands.map((value) => (
+              {lands.map((value) => (
                 <option key={value} value={value}>
                   {value.charAt(0).toUpperCase() + value.slice(1)}
                 </option>
@@ -68,7 +64,7 @@ export function BuilderLevel({ cls, level, land, subclass, onLevel, onLand, onSu
           </label>
         )}
       </div>
-      {label && options.length === 0 && <p className={styles.hint}>Includes {label}.</p>}
+      {label && subclasses.length === 0 && <p className={styles.hint}>Includes {label}.</p>}
     </>
   );
 }

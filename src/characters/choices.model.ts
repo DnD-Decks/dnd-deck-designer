@@ -34,7 +34,7 @@ export type ChoiceIssue =
   | { rule: ChoiceRule; problem: "too-many"; count: number }
   | { rule: ChoiceRule; problem: "unknown"; ids: string[] };
 
-type Build = Pick<Character, "cls" | "level" | "picks" | "land" | "subclass">;
+export type Build = Pick<Character, "cls" | "level" | "picks" | "land" | "subclass">;
 
 /** how many to pick, the same at levels 1–3; prepared spells grow, so they are in class-progression.json */
 type ClassPicks = {
@@ -97,7 +97,7 @@ export const choices = {
         optional: true,
         from: { kind: "weapon" },
       });
-    if (cls === "fighter" && level === 3 && subclass === "battle-master")
+    if (progression.variant({ cls, level, subclass }).subclass === "battle-master")
       rules.push({
         id: "maneuvers",
         label: "Maneuvers",
@@ -129,8 +129,9 @@ export const choices = {
   },
 
   /** everything that keeps a build from being complete; empty means ready to play */
-  validate({ cls, level, picks, land, subclass }: Build): ChoiceIssue[] {
-    return choices.for({ cls, level, land, subclass }).flatMap((rule): ChoiceIssue[] => {
+  validate(build: Build): ChoiceIssue[] {
+    const { cls, picks } = build;
+    return choices.for(build).flatMap((rule): ChoiceIssue[] => {
       const picked = picks[rule.id] ?? [];
       const options = new Set(choices.options({ cls, rule }));
       // Older builds may have counted an always-prepared spell among their picks.
@@ -146,9 +147,10 @@ export const choices = {
   },
 
   /** Keep valid choices when changing level or daily land spells. */
-  reconcile({ cls, level, picks, land, subclass }: Build) {
+  reconcile(build: Build) {
+    const { cls, picks } = build;
     const selected = Object.fromEntries(
-      choices.for({ cls, level, land, subclass }).flatMap((rule) => {
+      choices.for(build).flatMap((rule) => {
         if (!picks[rule.id]) return [];
         const available = new Set(choices.options({ cls, rule }));
         return [
@@ -163,14 +165,14 @@ export const choices = {
   },
 
   /** picked ids by card kind, across every rule of the build */
-  picked({ cls, level, picks, land, subclass }: Build) {
+  picked(build: Build) {
     const byKind = {
-      spell: new Set(progression.alwaysPrepared({ cls, level, land })),
+      spell: new Set(progression.alwaysPrepared(build)),
       weapon: new Set<string>(),
       feat: new Set<string>(),
     };
-    for (const rule of choices.for({ cls, level, land, subclass })) {
-      for (const id of picks[rule.id] ?? []) byKind[rule.from.kind].add(id);
+    for (const rule of choices.for(build)) {
+      for (const id of build.picks[rule.id] ?? []) byKind[rule.from.kind].add(id);
     }
     return byKind;
   },

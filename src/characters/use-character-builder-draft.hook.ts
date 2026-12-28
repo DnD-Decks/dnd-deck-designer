@@ -1,11 +1,16 @@
 import { useState } from "react";
 import type { Character, Picks } from "src/characters/character.model";
 import { characters } from "src/characters/character.model";
-import type { ChoiceIssue, ChoiceSelection, ChoiceSource } from "src/characters/choices.model";
+import type {
+  Build,
+  ChoiceIssue,
+  ChoiceSelection,
+  ChoiceSource,
+} from "src/characters/choices.model";
 import { choices } from "src/characters/choices.model";
 import { decks } from "src/decks/deck.model";
 import type { CharacterClass } from "src/models/class/classes.model";
-import type { CharacterLevel, LandType, SubclassId } from "src/models/class/progression.model";
+import { progression } from "src/models/class/progression.model";
 import { characterStorage } from "src/services/character.storage";
 import { useLocation } from "wouter";
 
@@ -36,41 +41,40 @@ function withKnownCustom(picks: Picks) {
 }
 
 // a fighter has no spells to choose: its steps are ["class", "weapon"]
-function stepsFor({
-  cls,
-  picks,
-  level,
-  subclass,
-}: {
-  cls: CharacterClass | undefined;
-  picks: Picks;
-  level: CharacterLevel;
-  subclass: SubclassId;
-}): BuilderStep[] {
-  const kinds = new Set(
-    cls ? choices.for({ cls, level, subclass }).map((rule) => rule.from.kind) : []
-  );
+function stepsFor(build: Build | undefined): BuilderStep[] {
+  const kinds = new Set(build && choices.for(build).map((rule) => rule.from.kind));
   return [
     "class",
     ...CHOICE_STEPS.filter((kind) => kinds.has(kind)),
     // the custom cards from the catalog get a step of their own, only while some exist
-    ...(picks.custom?.length ? (["custom"] as const) : []),
+    ...(build?.picks.custom?.length ? (["custom"] as const) : []),
   ];
+}
+
+type Draft = Omit<Build, "cls"> & { cls?: CharacterClass };
+
+const hasClass = (draft: Draft): draft is Build => draft.cls !== undefined;
+
+const reconciled = (draft: Draft) =>
+  hasClass(draft) ? { ...draft, picks: choices.reconcile(draft) } : draft;
+
+function startingDraft(initial: Character | undefined): Draft {
+  if (!initial) return { level: 1, picks: {} };
+  const { cls, level, land, subclass } = initial;
+  return { cls, level, land, subclass, picks: withKnownCustom(choices.reconcile(initial)) };
 }
 
 export function useCharacterBuilderDraft(initial?: Character) {
   const [, navigate] = useLocation();
-  const [cls, setClass] = useState<CharacterClass | undefined>(initial?.cls);
-  const [level, setLevel] = useState<CharacterLevel>(initial?.level ?? 1);
-  const [land, setLand] = useState<LandType>(initial?.land ?? "temperate");
-  const [subclass, setSubclass] = useState<SubclassId>(initial?.subclass ?? "champion");
-  const [picks, setPicks] = useState<Picks>(() =>
-    withKnownCustom(initial ? choices.reconcile(initial) : {})
-  );
+  // the draft remembers a land or subclass while the level hides it; `variant` is what counts now
+  const [draft, setDraft] = useState(() => startingDraft(initial));
   const [name, setName] = useState(initial?.name ?? "");
   const [failed, setFailed] = useState(false);
-  const steps = stepsFor({ cls, picks, level, subclass });
-  const issues = cls ? choices.validate({ cls, level, land, subclass, picks }) : [];
+
+  const { cls, level, picks } = draft;
+  const variant = hasClass(draft) ? progression.variant(draft) : {};
+  const build = cls && { cls, level, picks, ...variant };
+  const issues = build ? choices.validate(build) : [];
   const missing: Missing[] = [
     ...(!cls ? [{ step: "class" as const, message: "Choose a class." }] : []),
     ...issues.map((issue) => ({ step: issue.rule.from.kind, message: issueMessage(issue) })),
@@ -78,79 +82,36 @@ export function useCharacterBuilderDraft(initial?: Character) {
   ];
 
   const chooseClass = (selected: CharacterClass) => {
-    if (cls === selected) return;
-    setClass(selected);
-    setLand("temperate");
-    setSubclass("champion");
-    setPicks({});
+    if (cls !== selected) setDraft({ cls: selected, level, picks: {} });
   };
 
-  const chooseLevel = (selected: CharacterLevel) => {
-    setLevel(selected);
-    if (cls)
-      setPicks((current) =>
-        choices.reconcile({ cls, level: selected, land, subclass, picks: current })
-      );
-  };
+  const change = (patch: Partial<Pick<Build, "level" | "land" | "subclass">>) =>
+    setDraft((now) => reconciled({ ...now, ...patch }));
 
-  const chooseLand = (selected: LandType) => {
-    setLand(selected);
-    if (cls)
-      setPicks((current) =>
-        choices.reconcile({ cls, level, land: selected, subclass, picks: current })
-      );
-  };
-
-  const chooseSubclass = (selected: SubclassId) => {
-    setSubclass(selected);
-    if (cls)
-      setPicks((current) =>
-        choices.reconcile({ cls, level, land, subclass: selected, picks: current })
-      );
-  };
-
-  const choosePicks = ({ ruleId, ids }: ChoiceSelection) => {
-    setPicks((current) => ({ ...current, [ruleId]: ids }));
-  };
-
-  const chooseCustom = (ids: readonly string[]) => {
-    setPicks((current) => ({ ...current, custom: ids }));
-  };
+  const pick = (patch: Picks) => setDraft((now) => ({ ...now, picks: { ...now.picks, ...patch } }));
 
   const save = () => {
-    if (!cls || missing.length) return;
+    if (!build || missing.length) return;
     const trimmedName = name.trim();
-    const base = initial ?? characters.create({ cls, name: trimmedName });
-    const { land: _, subclass: _subclass, ...identity } = base;
-    const character = {
-      ...identity,
-      cls,
-      level,
-      name: trimmedName,
-      picks,
-      ...(cls === "druid" && level === 3 ? { land } : {}),
-      ...(cls === "fighter" && level === 3 ? { subclass } : {}),
-    };
-    if (characterStorage.save(character)) navigate(`/character/${character.id}`);
+    const { id } = initial ?? characters.create({ cls: build.cls, name: trimmedName });
+    if (characterStorage.save({ id, name: trimmedName, ...build })) navigate(`/character/${id}`);
     else setFailed(true);
   };
 
   return {
+    build,
     cls,
     level,
-    land,
-    subclass,
-    picks,
+    ...variant,
+    custom: picks.custom,
     name,
     failed,
-    steps,
+    steps: stepsFor(build),
     missing,
     chooseClass,
-    chooseLevel,
-    chooseLand,
-    chooseSubclass,
-    choosePicks,
-    chooseCustom,
+    change,
+    choosePicks: ({ ruleId, ids }: ChoiceSelection) => pick({ [ruleId]: ids }),
+    chooseCustom: (ids: readonly string[]) => pick({ custom: ids }),
     setName,
     save,
   };

@@ -22,7 +22,7 @@ function Builder({ initial }: { initial?: Character }) {
   const draft = useCharacterBuilderDraft(initial);
   const { index, step, isLast, nextStep, missing, back, next } = useCharacterBuilderSteps(draft);
   const [removed, setRemoved] = useState<string>();
-  const custom = draft.picks.custom ?? [];
+  const custom = draft.custom ?? [];
 
   const removeCustom = (key: string) => {
     const card = decks.findCard({ key });
@@ -51,24 +51,14 @@ function Builder({ initial }: { initial?: Character }) {
             level={draft.level}
             land={draft.land}
             subclass={draft.subclass}
-            onLevel={draft.chooseLevel}
-            onLand={draft.chooseLand}
-            onSubclass={draft.chooseSubclass}
+            onChange={draft.change}
           />
           <ClassSelector selected={draft.cls} onSelect={draft.chooseClass} />
         </>
       )}
       {step === "custom" && <CustomCards keys={custom} onRemove={removeCustom} />}
-      {step !== "class" && step !== "custom" && draft.cls && (
-        <BuilderChoices
-          cls={draft.cls}
-          level={draft.level}
-          land={draft.land}
-          subclass={draft.subclass}
-          kind={step}
-          picks={draft.picks}
-          onChange={draft.choosePicks}
-        />
+      {step !== "class" && step !== "custom" && draft.build && (
+        <BuilderChoices build={draft.build} kind={step} onChange={draft.choosePicks} />
       )}
       <BuildTray
         missing={missing}

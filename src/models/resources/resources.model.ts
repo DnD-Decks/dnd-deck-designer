@@ -34,13 +34,12 @@ export const resources = {
   findAll({
     cls,
     level = 1,
-    subclass = "champion",
+    subclass,
   }: { cls: CharacterClass; level?: CharacterLevel; subclass?: SubclassId }): Resource[] {
     const current = progression.get({ cls, level });
     const [firstLevelSlots, secondLevelSlots = 0] = current.slots ?? [];
     const cards = (CLASS_DATA[cls] ?? [])
-      .filter((resource) => (resource.level ?? 1) <= level)
-      .filter((resource) => !resource.subclass || resource.subclass === subclass)
+      .filter((resource) => progression.unlocked({ item: resource, level, subclass }))
       .map((resource): Resource => {
         if (resource.mana && firstLevelSlots) {
           const [rest] = resources.recharges(resource);

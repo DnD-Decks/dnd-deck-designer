@@ -26,27 +26,55 @@ type ClassProgression = {
 };
 
 const DATA = progressionData as Record<CharacterClass, ClassProgression>;
+type ClassLevel = { cls: CharacterClass; level: CharacterLevel };
+type Variant = { land?: LandType; subclass?: SubclassId };
+
 const LEVELS: readonly CharacterLevel[] = [1, 2, 3];
 const LANDS: readonly LandType[] = ["arid", "polar", "temperate", "tropical"];
 
+const SUBCLASS_LEVEL = 3;
+// characters saved before these choices existed have neither
+const DEFAULT_LAND: LandType = "temperate";
+const DEFAULT_SUBCLASS: SubclassId = "champion";
+
 export const progression = {
   levels: LEVELS,
-  lands: LANDS,
 
   isLevel(value: unknown): value is CharacterLevel {
     return LEVELS.some((level) => level === value);
   },
 
-  isLand(value: unknown): value is LandType {
-    return LANDS.some((land) => land === value);
+  /** the lands to choose from: none unless the class has land spells and its subclass */
+  lands({ cls, level }: ClassLevel) {
+    return level >= SUBCLASS_LEVEL && DATA[cls].landSpells ? LANDS : [];
   },
 
-  isSubclass(value: unknown): value is SubclassId {
-    return value === "champion" || value === "battle-master";
+  /** the subclasses to choose from: none while the class has only one */
+  subclasses({ cls, level }: ClassLevel) {
+    return level >= SUBCLASS_LEVEL ? (DATA[cls].subclasses ?? []) : [];
   },
 
-  subclasses({ cls, level }: { cls: CharacterClass; level: CharacterLevel }) {
-    return level === 3 ? (DATA[cls].subclasses ?? []) : [];
+  /** the land and subclass that count for this class and level, defaults filled in */
+  variant({ cls, level, land, subclass }: ClassLevel & Variant): Variant {
+    return {
+      ...(progression.lands({ cls, level }).length > 0 && { land: land ?? DEFAULT_LAND }),
+      ...(progression.subclasses({ cls, level }).length > 0 && {
+        subclass: subclass ?? DEFAULT_SUBCLASS,
+      }),
+    };
+  },
+
+  /** whether a feat or a resource is there at this level, for this subclass */
+  unlocked({
+    item,
+    level,
+    subclass = DEFAULT_SUBCLASS,
+  }: {
+    item: { level?: CharacterLevel; subclass?: SubclassId };
+    level: CharacterLevel;
+    subclass?: SubclassId;
+  }) {
+    return (item.level ?? 1) <= level && (!item.subclass || item.subclass === subclass);
   },
 
   get({ cls, level = 1 }: { cls: CharacterClass; level?: CharacterLevel }) {
@@ -58,29 +86,19 @@ export const progression = {
     return current.pactLevel === 2 || (current.slots?.[1] ?? 0) > 0 ? 2 : 1;
   },
 
-  subclass({
-    cls,
-    level,
-    subclass,
-  }: { cls: CharacterClass; level: CharacterLevel; subclass?: SubclassId }) {
-    if (level !== 3) return undefined;
-    return (
-      DATA[cls].subclasses?.find((option) => option.id === (subclass ?? "champion"))?.label ??
-      DATA[cls].subclass
-    );
+  subclass({ cls, level, subclass = DEFAULT_SUBCLASS }: ClassLevel & Variant) {
+    if (level < SUBCLASS_LEVEL) return undefined;
+    const chosen = DATA[cls].subclasses?.find((option) => option.id === subclass);
+    return chosen?.label ?? DATA[cls].subclass;
   },
 
-  alwaysPrepared({
-    cls,
-    level,
-    land = "temperate",
-  }: { cls: CharacterClass; level: CharacterLevel; land?: LandType }) {
+  alwaysPrepared({ cls, level, land = DEFAULT_LAND }: ClassLevel & Variant) {
     const data = DATA[cls];
     return [
       ...LEVELS.filter((unlocked) => unlocked <= level).flatMap(
         (unlocked) => data.alwaysPrepared?.[unlocked] ?? []
       ),
-      ...(level === 3 ? (data.landSpells?.[land] ?? []) : []),
+      ...(level >= SUBCLASS_LEVEL ? (data.landSpells?.[land] ?? []) : []),
     ];
   },
 };

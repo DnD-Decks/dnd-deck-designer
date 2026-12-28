@@ -3,13 +3,16 @@ import { CardZoom } from "src/cards/card-zoom.component";
 import { DeckCardFace } from "src/cards/deck-card.component";
 import type { Zoom } from "src/cards/use-card-spotlight.hook";
 import { useCardSpotlight } from "src/cards/use-card-spotlight.hook";
-import type { Picks } from "src/characters/character.model";
-import type { ChoiceRule, ChoiceSelection, ChoiceSource } from "src/characters/choices.model";
+import type {
+  Build,
+  ChoiceRule,
+  ChoiceSelection,
+  ChoiceSource,
+} from "src/characters/choices.model";
 import { choices } from "src/characters/choices.model";
 import type { DeckEntry } from "src/decks/deck.model";
 import { cardName } from "src/decks/deck.model";
 import type { CharacterClass } from "src/models/class/classes.model";
-import type { CharacterLevel, LandType, SubclassId } from "src/models/class/progression.model";
 import { progression } from "src/models/class/progression.model";
 import { feats } from "src/models/feats/feats.model";
 import { weapons } from "src/models/gear/weapons.model";
@@ -17,12 +20,8 @@ import { spells } from "src/models/spells/spells.model";
 import styles from "./character-builder.module.css";
 
 type BuilderChoicesProps = {
-  cls: CharacterClass;
-  level: CharacterLevel;
-  land: LandType;
-  subclass: SubclassId;
+  build: Build;
   kind: ChoiceSource["kind"];
-  picks: Picks;
   onChange: (selection: ChoiceSelection) => void;
 };
 
@@ -99,19 +98,10 @@ function ChoiceGroup({ cls, rule, picked, onChange }: ChoiceGroupProps) {
   );
 }
 
-export function BuilderChoices({
-  cls,
-  level,
-  land,
-  subclass,
-  kind,
-  picks,
-  onChange,
-}: BuilderChoicesProps) {
-  const rules = choices
-    .for({ cls, level, land, subclass })
-    .filter((rule) => rule.from.kind === kind);
-  const automatic = kind === "spell" ? progression.alwaysPrepared({ cls, level, land }) : [];
+export function BuilderChoices({ build, kind, onChange }: BuilderChoicesProps) {
+  const { cls, level, land, subclass, picks } = build;
+  const rules = choices.for(build).filter((rule) => rule.from.kind === kind);
+  const automatic = kind === "spell" ? progression.alwaysPrepared(build) : [];
   return (
     <>
       {rules.map((rule) => (
