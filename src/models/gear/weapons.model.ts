@@ -68,9 +68,6 @@ export type Weapon = {
 const DATA = weaponsData as Weapon[];
 const TABLE = lookup({ items: DATA, key: "id", label: "weapon" });
 
-// BG3 has no icon for these five; cards fall back to the weapon's name.
-const WITHOUT_ICON = new Set<WeaponId>(["lance", "whip", "blowgun", "musket", "pistol"]);
-
 const propertyId = (ref: WeaponPropertyRef) => (typeof ref === "string" ? ref : ref.id);
 
 // monk and rogue get martial weapons only when they carry one of the listed properties
@@ -78,10 +75,6 @@ function grants({ grant, weapon }: { grant: ProficiencyGrant; weapon: Weapon }) 
   if (typeof grant === "boolean") return grant;
   return weapon.properties.some((ref) => grant.property.includes(propertyId(ref)));
 }
-
-/** `/icons/weapon-<id>.png` (see scripts/sync-bg3-icons), or undefined when BG3 has none. */
-export const weaponIcon = (id: WeaponId) =>
-  WITHOUT_ICON.has(id) ? undefined : `/icons/weapon-${id}.png`;
 
 export const weapons = {
   get: ({ id }: { id: WeaponId }) => TABLE.get(id),

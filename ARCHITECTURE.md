@@ -159,7 +159,7 @@ imported as modules. The map from domain value to file lives with the domain it 
 | Resource | resource icon (`Resource.icon` in `src/data/resources/*.json`) or mana gem, short/long rest | data + `RestAction.icon` in `src/data/rest/rest-actions.json` |
 | Class action | action timing, the resource it spends, range, duration | `actions/combat.model.ts` + the resource's symbol |
 | Class feature | class badge, decorative | `feats.model.ts` projects `ClassDetails.icon` (`src/data/classes/<cls>.json`) |
-| Weapon | weapon icon (decorative, when BG3 has one), dice, damage type, range | `weaponIcon()` in `gear/weapons.model.ts` + `spell-icon.model.ts` |
+| Weapon | dice, damage type, range | `src/models/spells/spell-icon.model.ts` |
 | Class selector | class badge, decorative | `ClassDetails.icon` |
 
 A badge shown next to visible text is rendered `decorative` (empty `alt`) so it does not change the
@@ -180,7 +180,6 @@ JSON for spells is vendored from sibling repo [`dnd-beginner-character-sheet-5e-
 | `spells/spells-level-2.json` | 57 level-2 spells, keyed by id (used by level-3 caster characters) |
 | `spells/{class}-spells.json` | Spell id lists for 8 caster classes |
 | `classes/<cls>.json` | 12 class files: label, icon, hitDie, saves, proficiencies |
-| `classes/class-resources.json` | Level-progression resource data for all 12 classes (consumed by `class-resources.model.ts`) |
 | `resources/<cls>-resources.json` | Resources through L3 for 11 classes (rogue: none): symbol, unlock level and copies per rest |
 | `class-actions/<cls>-class-actions.json` | L1 class actions that spend a resource, for 6 classes |
 | `feats/<cls>-feats.json` | Class and SRD subclass features through L3 for all 12 classes |
