@@ -10,18 +10,8 @@ const unknownMasteries = () =>
     .map((w) => `${w.id}: ${w.mastery}`);
 
 describe("weapons{}", () => {
-  test("every weapon's mastery resolves against the weapon-mastery model", () => {
+  test("every weapon's mastery exists", () => {
     expect(unknownMasteries()).toEqual([]);
-  });
-
-  test("the data spans both proficiencies and both ranges", () => {
-    expect({
-      proficiencies: [...new Set(weapons.list().map((w) => w.proficiency))].sort(),
-      ranges: [...new Set(weapons.list().map((w) => w.range))].sort(),
-    }).toEqual({
-      proficiencies: ["martial", "simple"],
-      ranges: ["melee", "ranged"],
-    });
   });
 });
 

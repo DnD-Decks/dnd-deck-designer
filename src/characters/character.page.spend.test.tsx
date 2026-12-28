@@ -5,10 +5,10 @@ import {
   waitForElementToBeRemoved,
   within,
 } from "@testing-library/react";
+import { renderAt } from "src/app/app.fixture";
 import { characterStorage } from "src/services/character.storage";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import {
-  renderAt,
   restsDisabled,
   seedBrunhildeOnGrid,
   showCarousel,
@@ -22,29 +22,32 @@ const LONG = "Second Wind (Long Rest)";
 const tokenZooms = () => zoomNames("Second Wind \\(");
 
 beforeEach(seedBrunhildeOnGrid);
-afterEach(() => vi.restoreAllMocks());
 
 describe("<CharacterPage />", () => {
   describe("spend{}", () => {
-    test("rests wait until something is spent, and say what they bring back", () => {
+    test("with nothing spent, both rests are disabled and say what they bring back", () => {
       renderAt("/character/f1");
+
       expect(restsDisabled()).toEqual({ short: true, long: true });
     });
 
     test("Spend in the spotlight puts the card back spent; Recover undoes it", async () => {
       renderAt("/character/f1");
       await spend(SHORT);
+
       expect(tokenZooms()).toEqual([`Zoom ${SHORT}, spent`, `Zoom ${LONG}`]);
 
       fireEvent.click(screen.getByRole("button", { name: `Zoom ${SHORT}, spent` }));
       fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Recover" }));
       await waitForElementToBeRemoved(() => screen.queryByRole("dialog"), { timeout: 3000 });
+
       expect(tokenZooms()).toEqual([`Zoom ${SHORT}`, `Zoom ${LONG}`]);
     });
 
     test("only resources can be spent", () => {
       renderAt("/character/f1");
       fireEvent.click(screen.getByRole("button", { name: "Zoom Shortbow" }));
+
       const spotlight = within(screen.getByRole("dialog", { name: "Shortbow" }));
       expect(spotlight.queryByRole("button", { name: "Spend" })).toBeNull();
     });
@@ -57,8 +60,8 @@ describe("<CharacterPage />", () => {
       fireEvent.click(screen.getByRole("button", { name: "Short rest" }));
 
       expect(tokenZooms()).toEqual([`Zoom ${SHORT}`, `Zoom ${LONG}, spent`]);
-      const status = screen.getByText("Short rest: Second Wind recovered");
-      expect(screen.getAllByRole("status")).toContain(status);
+      const messages = screen.getAllByRole("status").map((status) => status.textContent);
+      expect(messages).toContain("Short rest: Second Wind recovered");
     });
 
     test("a long rest brings everything back", async () => {
@@ -78,6 +81,7 @@ describe("<CharacterPage />", () => {
         spent: ["weapon-greataxe-0", "resource-fighter-second-wind-short-rest-0"],
       });
       renderAt("/character/f1");
+
       expect(characterStorage.spent("f1")).toEqual(["resource-fighter-second-wind-short-rest-0"]);
     });
 
@@ -87,6 +91,7 @@ describe("<CharacterPage />", () => {
       cleanup();
 
       renderAt("/character/f1");
+
       expect(tokenZooms()).toEqual([`Zoom ${SHORT}, spent`, `Zoom ${LONG}`]);
     });
   });
@@ -98,35 +103,31 @@ describe("<CharacterPage />", () => {
 
       const actions = () => screen.getByRole("group", { name: `${SHORT} actions` });
       fireEvent.click(within(actions()).getByRole("button", { name: "Spend" }));
+
       screen.getByRole("button", { name: `${SHORT}, spent` });
       // the slide and its thumbnail both carry the Spent mark
       screen.getAllByText("Spent");
 
       fireEvent.click(within(actions()).getByRole("button", { name: "Recover" }));
+
       screen.getByRole("button", { name: SHORT });
       expect(screen.queryByText("Spent")).toBeNull();
     });
 
-    test("tapping a spendable card pulses the actions under it", () => {
+    test("tapping a spendable card pulses the actions under it until the animation ends", () => {
       showCarousel();
       renderAt("/character/f1");
 
       const actions = () => screen.getByRole("group", { name: `${SHORT} actions` });
+
       expect(actions().getAttribute("data-nudge")).toBeNull();
 
       fireEvent.click(screen.getByRole("button", { name: SHORT }));
-      expect(actions().getAttribute("data-nudge")).not.toBeNull();
-    });
 
-    test("the nudge clears when its animation ends", () => {
-      showCarousel();
-      renderAt("/character/f1");
-
-      const actions = () => screen.getByRole("group", { name: `${SHORT} actions` });
-      fireEvent.click(screen.getByRole("button", { name: SHORT }));
       expect(actions().getAttribute("data-nudge")).not.toBeNull();
 
       fireEvent.animationEnd(actions());
+
       expect(actions().getAttribute("data-nudge")).toBeNull();
     });
 
@@ -135,6 +136,7 @@ describe("<CharacterPage />", () => {
       renderAt("/character/f1");
 
       fireEvent.click(screen.getByRole("button", { name: "Go to Longsword" }));
+
       screen.getByText(/Weapons · \d+ \/ \d+/);
       expect(screen.queryByRole("button", { name: "Longsword" })).toBeNull();
       expect(screen.queryByRole("group", { name: "Longsword actions" })).toBeNull();

@@ -1,205 +1,244 @@
-import assert from "node:assert/strict";
 import { describe, expect, test } from "vitest";
 
 import { classes } from "src/models/class/classes.model.ts";
+import { progression } from "src/models/class/progression.model";
+import { tactician } from "./character.fixture.ts";
 import { choices } from "./choices.model.ts";
 
 import type { CharacterClass } from "src/models/class/classes.model";
-import { progression } from "src/models/class/progression.model";
+import type { CharacterLevel } from "src/models/class/progression.model";
+import type { Build, ChoiceRuleId } from "./choices.model.ts";
 
-const ruleOf = ({ cls, id }: { cls: CharacterClass; id: string }) =>
-  choices.for({ cls, level: 1 }).find((rule) => rule.id === id);
+type RuleAt = { cls: CharacterClass; level: CharacterLevel; id: ChoiceRuleId };
+
+const ruleOf = ({ cls, level, id }: RuleAt) => {
+  const rule = choices.for({ cls, level }).find((candidate) => candidate.id === id);
+  if (!rule) throw new Error(`no ${id} rule for a level-${level} ${cls}`);
+  return rule;
+};
+
+// each issue with its rule cut down to the id: { rule: "cantrips", problem: "missing", count: 3 }
+const issuesOf = (build: Build) =>
+  choices.validate(build).map(({ rule, ...issue }) => ({ rule: rule.id, ...issue }));
 
 describe("choices.for()", () => {
-  test.each<{ cls: CharacterClass; prepared: number[] }>([
-    { cls: "bard", prepared: [4, 5, 6] },
-    { cls: "cleric", prepared: [4, 5, 6] },
-    { cls: "druid", prepared: [4, 5, 6] },
-    { cls: "wizard", prepared: [4, 5, 6] },
-    { cls: "sorcerer", prepared: [2, 4, 6] },
-    { cls: "warlock", prepared: [2, 3, 4] },
-    { cls: "paladin", prepared: [2, 3, 4] },
-    { cls: "ranger", prepared: [2, 3, 4] },
-  ])("$cls prepared choices follow SRD progression", ({ cls, prepared }) => {
-    assert.deepEqual(
-      progression.levels.map(
-        (level) => choices.for({ cls, level }).find((rule) => rule.id === "prepared")?.pick
-      ),
-      prepared
-    );
-  });
-  // 2024 PHB level-1 cantrips / prepared spells
-  test.each<{ cls: CharacterClass; cantrips: number; prepared: number }>([
-    { cls: "bard", cantrips: 2, prepared: 4 },
-    { cls: "cleric", cantrips: 3, prepared: 4 },
-    { cls: "druid", cantrips: 2, prepared: 4 },
-    { cls: "sorcerer", cantrips: 4, prepared: 2 },
-    { cls: "warlock", cantrips: 2, prepared: 2 },
-    { cls: "wizard", cantrips: 3, prepared: 4 },
-    { cls: "paladin", cantrips: 0, prepared: 2 },
-    { cls: "ranger", cantrips: 0, prepared: 2 },
-  ])(
-    "$cls picks $cantrips cantrips and $prepared prepared spells",
-    ({ cls, cantrips, prepared }) => {
-      const pick = (id: string) => ruleOf({ cls, id })?.pick ?? 0;
-      expect([pick("cantrips"), pick("prepared")]).toEqual([cantrips, prepared]);
-    }
-  );
+  (
+    [
+      { cls: "bard", cantrips: 2, prepared: [4, 5, 6] },
+      { cls: "cleric", cantrips: 3, prepared: [4, 5, 6] },
+      { cls: "druid", cantrips: 2, prepared: [4, 5, 6] },
+      { cls: "sorcerer", cantrips: 4, prepared: [2, 4, 6] },
+      { cls: "warlock", cantrips: 2, prepared: [2, 3, 4] },
+      { cls: "wizard", cantrips: 3, prepared: [4, 5, 6] },
+    ] as const
+  ).forEach(({ cls, cantrips, prepared }) => {
+    test(`a ${cls} picks ${cantrips} cantrips, and ${prepared.join(" / ")} prepared spells at levels 1 / 2 / 3`, () => {
+      const picksAt = (id: ChoiceRuleId) =>
+        progression.levels.map((level) => ruleOf({ cls, level, id }).pick);
 
-  test.each<{ cls: CharacterClass; count: number }>([
-    { cls: "barbarian", count: 2 },
-    { cls: "fighter", count: 3 },
-    { cls: "paladin", count: 2 },
-    { cls: "ranger", count: 2 },
-    { cls: "rogue", count: 2 },
-  ])("$cls must pick $count Weapon Mastery weapons", ({ cls, count }) => {
-    const rule = ruleOf({ cls, id: "weapons" });
-    expect([rule?.pick, rule?.optional]).toEqual([count, undefined]);
+      expect({ cantrips: picksAt("cantrips"), prepared: picksAt("prepared") }).toEqual({
+        cantrips: [cantrips, cantrips, cantrips],
+        prepared,
+      });
+    });
   });
 
-  test("monk has no spells and optional weapons only", () => {
-    const rules = choices.for({ cls: "monk", level: 1 });
-    expect(rules.map((r) => [r.id, r.optional])).toEqual([["weapons", true]]);
+  (["paladin", "ranger"] as const).forEach((cls) => {
+    test(`a ${cls} picks no cantrips, and 2 / 3 / 4 prepared spells at levels 1 / 2 / 3`, () => {
+      const rules = progression.levels.map((level) =>
+        choices.for({ cls, level }).map(({ id, pick }) => ({ id, pick }))
+      );
+
+      expect(rules).toEqual([
+        [
+          { id: "prepared", pick: 2 },
+          { id: "weapons", pick: 2 },
+        ],
+        [
+          { id: "prepared", pick: 3 },
+          { id: "weapons", pick: 2 },
+        ],
+        [
+          { id: "prepared", pick: 4 },
+          { id: "weapons", pick: 2 },
+        ],
+      ]);
+    });
+  });
+
+  (
+    [
+      { cls: "barbarian", count: 2 },
+      { cls: "fighter", count: 3 },
+      { cls: "rogue", count: 2 },
+    ] as const
+  ).forEach(({ cls, count }) => {
+    test(`a ${cls} must pick ${count} Weapon Mastery weapons and nothing else`, () => {
+      expect(choices.for({ cls, level: 1 })).toEqual([
+        { id: "weapons", label: "Weapon Mastery", pick: count, from: { kind: "weapon" } },
+      ]);
+    });
+  });
+
+  test("a monk has no spells to pick, and its weapons are optional", () => {
+    expect(choices.for({ cls: "monk", level: 1 })).toEqual([
+      { id: "weapons", label: "Weapons", pick: 2, optional: true, from: { kind: "weapon" } },
+    ]);
   });
 });
 
 describe("choices.options()", () => {
-  for (const { id: cls } of classes.list()) {
-    for (const level of progression.levels) {
-      test(`${cls} level ${level} can complete all choices`, () => {
+  classes
+    .list()
+    .flatMap(({ id: cls }) => progression.levels.map((level) => ({ cls, level })))
+    .forEach(({ cls, level }) => {
+      test(`a level-${level} ${cls} has enough options to complete every choice`, () => {
         const picks = Object.fromEntries(
           choices
             .for({ cls, level })
             .map((rule) => [rule.id, choices.options({ cls, rule }).slice(0, rule.pick)])
         );
-        assert.deepEqual(choices.validate({ cls, level, picks }), []);
+
+        expect(choices.validate({ cls, level, picks })).toEqual([]);
       });
-    }
-  }
+    });
 
-  test("level-three wizard can mix first- and second-level prepared spells", () => {
-    const prepared = (level: 1 | 2 | 3) =>
-      choices.for({ cls: "wizard", level }).find((rule) => rule.id === "prepared");
-    const options = (level: 1 | 2 | 3) => {
-      const rule = prepared(level);
-      assert.ok(rule);
-      return choices.options({ cls: "wizard", rule });
-    };
-    assert.ok(options(3).includes("misty-step"));
-    assert.ok(options(3).includes("shield"));
-    assert.ok(!options(2).includes("misty-step"));
+  (
+    [
+      { level: 2, expected: ["shield"] },
+      { level: 3, expected: ["shield", "misty-step"] },
+    ] as const
+  ).forEach(({ level, expected }) => {
+    test(`a level-${level} wizard can prepare ${expected.join(" and ")}`, () => {
+      const rule = ruleOf({ cls: "wizard", level, id: "prepared" });
+
+      const options = choices.options({ cls: "wizard", rule });
+
+      expect(options.filter((id) => ["shield", "misty-step"].includes(id))).toEqual(expected);
+    });
   });
 
-  test("always-prepared spells do not consume a spell choice", () => {
-    const rule = choices.for({ cls: "cleric", level: 3 }).find((rule) => rule.id === "prepared");
-    assert.ok(rule);
-    assert.equal(rule.pick, 6);
-    assert.ok(!choices.options({ cls: "cleric", rule }).includes("bless"));
-    assert.ok(choices.picked({ cls: "cleric", level: 3, picks: {} }).spell.has("bless"));
-  });
-  test.each(classes.list().map(({ id }) => ({ cls: id })))(
-    "$cls has enough options for every rule",
-    ({ cls }) => {
-      const shortfalls = choices
-        .for({ cls, level: 1 })
-        .filter((rule) => choices.options({ cls, rule }).length < rule.pick)
-        .map((rule) => rule.id);
+  test("an always-prepared spell is not offered as a choice", () => {
+    const rule = ruleOf({ cls: "cleric", level: 3, id: "prepared" });
 
-      expect(shortfalls).toEqual([]);
-    }
-  );
+    expect(choices.options({ cls: "cleric", rule })).not.toContain("bless");
+  });
 });
 
 describe("choices.reconcile()", () => {
-  test("downgrading removes unavailable spells, trims counts, and retains valid choices", () => {
-    assert.deepEqual(
-      choices.reconcile({
-        cls: "wizard",
-        level: 1,
-        picks: {
-          cantrips: ["fire-bolt"],
-          prepared: [
-            "misty-step",
-            "shield",
-            "magic-missile",
-            "mage-armor",
-            "detect-magic",
-            "sleep",
-          ],
-          weapons: ["dagger"],
-        },
-      }),
-      {
-        cantrips: ["fire-bolt"],
-        prepared: ["shield", "magic-missile", "mage-armor", "detect-magic"],
-        weapons: ["dagger"],
-      }
-    );
+  test("a lower level drops the spells out of reach, then the ones over the limit", () => {
+    const picks = {
+      cantrips: ["fire-bolt"],
+      prepared: ["misty-step", "shield", "magic-missile", "mage-armor", "detect-magic", "sleep"],
+      weapons: ["dagger"],
+    };
+
+    expect(choices.reconcile({ cls: "wizard", level: 1, picks })).toEqual({
+      cantrips: ["fire-bolt"],
+      prepared: ["shield", "magic-missile", "mage-armor", "detect-magic"],
+      weapons: ["dagger"],
+    });
   });
 
-  test("old ranger picks remain readable when Hunter's Mark becomes automatic", () => {
+  test("a spell that is now always prepared leaves the picks", () => {
     const picks = { prepared: ["hunters-mark", "cure-wounds"] };
-    assert.ok(
-      !choices
-        .validate({ cls: "ranger", level: 1, picks })
-        .some((issue) => issue.problem === "unknown")
-    );
-    assert.deepEqual(choices.reconcile({ cls: "ranger", level: 1, picks }), {
+
+    expect(choices.reconcile({ cls: "ranger", level: 1, picks })).toEqual({
       prepared: ["cure-wounds"],
     });
-    assert.ok(
-      choices
-        .validate({ cls: "ranger", level: 1, picks: { weapons: ["hunters-mark"] } })
-        .some((issue) => issue.problem === "unknown")
-    );
+  });
+
+  (
+    [
+      { label: "another subclass", change: { subclass: "champion" } },
+      { label: "a lower level", change: { level: 2 } },
+    ] as const
+  ).forEach(({ label, change }) => {
+    test(`${label} drops the maneuvers, and keeps weapons and custom cards`, () => {
+      const picks = { ...tactician().picks, custom: ["spell-cure-wounds"] };
+
+      expect(choices.reconcile({ ...tactician(), picks, ...change })).toEqual({
+        weapons: ["longsword", "dagger", "shortbow"],
+        custom: ["spell-cure-wounds"],
+      });
+    });
   });
 });
 
 describe("choices.validate()", () => {
   test("an empty wizard build is missing cantrips and prepared spells", () => {
-    const issues = choices.validate({ cls: "wizard", level: 1, picks: {} });
-    expect(issues.map((i) => [i.rule.id, i.problem, "count" in i && i.count])).toEqual([
-      ["cantrips", "missing", 3],
-      ["prepared", "missing", 4],
+    expect(issuesOf({ cls: "wizard", level: 1, picks: {} })).toEqual([
+      { rule: "cantrips", problem: "missing", count: 3 },
+      { rule: "prepared", problem: "missing", count: 4 },
     ]);
   });
 
-  test("a complete fighter build has no issues", () => {
-    const picks = { weapons: ["longsword", "greatsword", "longbow"] };
-    expect(choices.validate({ cls: "fighter", level: 1, picks })).toEqual([]);
+  test("a complete Battle Master has no issues", () => {
+    expect(issuesOf(tactician())).toEqual([]);
   });
 
   test("an optional rule left empty is not an issue", () => {
-    expect(choices.validate({ cls: "monk", level: 1, picks: {} })).toEqual([]);
+    expect(issuesOf({ cls: "monk", level: 1, picks: {} })).toEqual([]);
   });
 
-  test("reports too many picks", () => {
-    const issues = choices.validate({
-      cls: "fighter",
-      level: 1,
-      picks: { weapons: ["longsword", "greatsword", "longbow", "dagger"] },
-    });
-    expect(issues.map((i) => [i.problem, "count" in i && i.count])).toEqual([["too-many", 1]]);
+  test("reports how many picks are over the limit", () => {
+    const picks = { weapons: ["longsword", "greatsword", "longbow", "dagger"] };
+
+    expect(issuesOf({ cls: "fighter", level: 1, picks })).toEqual([
+      { rule: "weapons", problem: "too-many", count: 1 },
+    ]);
   });
 
   test("reports ids the class cannot pick", () => {
-    const issues = choices.validate({
-      cls: "wizard",
-      level: 1,
-      picks: { cantrips: ["fire-bolt", "not-a-spell"] },
-    });
-    const cantrips = issues.find((i) => i.rule.id === "cantrips");
-    expect(cantrips?.problem === "unknown" && cantrips.ids).toEqual(["not-a-spell"]);
+    const picks = { cantrips: ["fire-bolt", "not-a-spell"] };
+
+    expect(issuesOf({ cls: "wizard", level: 1, picks })).toEqual([
+      { rule: "cantrips", problem: "unknown", ids: ["not-a-spell"] },
+      { rule: "prepared", problem: "missing", count: 4 },
+    ]);
+  });
+
+  test("the same maneuver twice counts once", () => {
+    const picks = { ...tactician().picks, maneuvers: ["fighter-riposte", "fighter-riposte"] };
+
+    expect(issuesOf({ ...tactician(), picks })).toEqual([
+      { rule: "maneuvers", problem: "missing", count: 2 },
+    ]);
+  });
+
+  test("a fighter feature that is not a maneuver can't be picked as one", () => {
+    const picks = { ...tactician().picks, maneuvers: ["fighter-fighting-style"] };
+
+    expect(issuesOf({ ...tactician(), picks })).toEqual([
+      { rule: "maneuvers", problem: "unknown", ids: ["fighter-fighting-style"] },
+    ]);
+  });
+
+  test("an always-prepared spell in an older build doesn't count as a pick, nor as unknown", () => {
+    const picks = { prepared: ["hunters-mark", "cure-wounds"], weapons: ["longsword", "dagger"] };
+
+    expect(issuesOf({ cls: "ranger", level: 1, picks })).toEqual([
+      { rule: "prepared", problem: "missing", count: 1 },
+    ]);
+  });
+
+  test("a spell among the weapons is unknown", () => {
+    const picks = { prepared: ["cure-wounds", "goodberry"], weapons: ["hunters-mark"] };
+
+    expect(issuesOf({ cls: "ranger", level: 1, picks })).toEqual([
+      { rule: "weapons", problem: "unknown", ids: ["hunters-mark"] },
+    ]);
   });
 });
 
 describe("choices.picked()", () => {
-  test("groups ids by card kind", () => {
-    const picked = choices.picked({
-      cls: "paladin",
-      level: 1,
-      picks: { prepared: ["bless"], weapons: ["longsword"] },
+  test("groups ids by card kind, with the always-prepared spells among them", () => {
+    const picks = { prepared: ["guiding-bolt"], weapons: ["mace"] };
+
+    expect(choices.picked({ cls: "cleric", level: 3, picks })).toEqual({
+      spell: new Set(["aid", "bless", "cure-wounds", "lesser-restoration", "guiding-bolt"]),
+      weapon: new Set(["mace"]),
+      feat: new Set(),
     });
-    expect([[...picked.spell], [...picked.weapon]]).toEqual([["bless"], ["longsword"]]);
   });
 });

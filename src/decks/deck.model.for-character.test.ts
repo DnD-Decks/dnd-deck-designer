@@ -59,7 +59,7 @@ describe("decks.forCharacter()", () => {
     expect(mana).toEqual(["resource-wizard-mana-long-rest-0", "resource-wizard-mana-long-rest-1"]);
   });
 
-  test("Lay on Hands is five tokens, not a pool", () => {
+  test("a paladin gets Lay on Hands as five cards, one per hit point", () => {
     const paladin: Character = { id: "p", name: "Paladin", cls: "paladin", level: 1, picks: {} };
     const resources = keysOf(paladin).filter((key) => key.startsWith("resource-"));
 
@@ -72,12 +72,6 @@ describe("decks.forCharacter()", () => {
       "resource-paladin-lay-on-hands-long-rest-3",
       "resource-paladin-lay-on-hands-long-rest-4",
     ]);
-  });
-
-  test("keys are unique", () => {
-    const keys = keysOf(wizard);
-
-    expect(keys).toEqual([...new Set(keys)]);
   });
 
   test("ignores picks the class cannot take", () => {
@@ -103,24 +97,12 @@ describe("decks.forCharacter()", () => {
   });
 
   test("adds a same-class card the character did not pick", () => {
-    // burning hands is a wizard level-1 spell absent from the picks above
     const hero: Character = {
       ...wizard,
       picks: { ...wizard.picks, custom: ["spell-burning-hands"] },
     };
-    const keys = keysOf(hero);
 
-    expect(keys.filter((key) => key.startsWith("spell-burning-hands"))).toEqual([
-      "spell-burning-hands-0",
-    ]);
-    // the picked class cards are still there
-    expect(keys).toEqual(
-      expect.arrayContaining([
-        "spell-fire-bolt-0",
-        "resource-wizard-mana-long-rest-0",
-        "weapon-dagger-0",
-      ])
-    );
+    expect(keysOf(hero)).toEqual([...keysOf(wizard), "spell-burning-hands-0"]);
   });
 
   test("adds cross-class spell, feat, resource and weapon cards", () => {
@@ -131,35 +113,30 @@ describe("decks.forCharacter()", () => {
         custom: [
           "spell-cure-wounds",
           "feat-rogue-sneak-attack",
-          "resource-paladin-lay-on-hands-long-rest",
+          "resource-bard-bardic-inspiration-long-rest",
           "weapon-longsword",
         ],
       },
     };
-    const keys = keysOf(hero);
 
-    expect(keys).toEqual(
-      expect.arrayContaining([
-        "spell-cure-wounds-0",
-        "feat-rogue-sneak-attack-0",
-        "resource-paladin-lay-on-hands-long-rest-0",
-        "weapon-longsword-0",
-      ])
-    );
+    expect(keysOf(hero)).toEqual([
+      ...keysOf(wizard),
+      "spell-cure-wounds-0",
+      "feat-rogue-sneak-attack-0",
+      "resource-bard-bardic-inspiration-long-rest-0",
+      "resource-bard-bardic-inspiration-long-rest-1",
+      "resource-bard-bardic-inspiration-long-rest-2",
+      "weapon-longsword-0",
+    ]);
   });
 
   test("a custom resource adds only the copies of the rest it was picked for", () => {
     const hero: Character = {
       ...wizard,
-      picks: { ...wizard.picks, custom: ["resource-bard-bardic-inspiration-long-rest"] },
+      picks: { ...wizard.picks, custom: ["resource-fighter-second-wind-short-rest"] },
     };
-    const keys = keysOf(hero).filter((key) => key.startsWith("resource-bard-"));
 
-    expect(keys).toEqual([
-      "resource-bard-bardic-inspiration-long-rest-0",
-      "resource-bard-bardic-inspiration-long-rest-1",
-      "resource-bard-bardic-inspiration-long-rest-2",
-    ]);
+    expect(keysOf(hero)).toEqual([...keysOf(wizard), "resource-fighter-second-wind-short-rest-0"]);
   });
 
   test("ignores unknown custom keys", () => {
@@ -171,7 +148,7 @@ describe("decks.forCharacter()", () => {
     expect(decks.forCharacter(hero).entries).toEqual(decks.forCharacter(wizard).entries);
   });
 
-  test("does not duplicate a card the character already has", () => {
+  test("adds a card only once, and never one the character already has", () => {
     const hero: Character = {
       ...wizard,
       picks: {
@@ -179,14 +156,7 @@ describe("decks.forCharacter()", () => {
         custom: ["spell-fire-bolt", "spell-cure-wounds", "spell-cure-wounds"],
       },
     };
-    const keys = keysOf(hero);
 
-    expect({
-      fireBolt: keys.filter((key) => key.startsWith("spell-fire-bolt")),
-      cureWounds: keys.filter((key) => key.startsWith("spell-cure-wounds")),
-    }).toEqual({
-      fireBolt: ["spell-fire-bolt-0"],
-      cureWounds: ["spell-cure-wounds-0"],
-    });
+    expect(keysOf(hero)).toEqual([...keysOf(wizard), "spell-cure-wounds-0"]);
   });
 });

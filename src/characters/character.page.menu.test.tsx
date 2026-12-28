@@ -1,15 +1,16 @@
 import { fireEvent, screen, within } from "@testing-library/react";
+import { renderAt } from "src/app/app.fixture";
 import { characterStorage } from "src/services/character.storage";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { menuItems, renderAt, seedBrunhildeOnGrid, spend } from "./character-page.fixture.tsx";
+import { beforeEach, describe, expect, test } from "vitest";
+import { menuItems, seedBrunhildeOnGrid, spend } from "./character-page.fixture.tsx";
 
 beforeEach(seedBrunhildeOnGrid);
-afterEach(() => vi.restoreAllMocks());
 
 describe("<CharacterPage />", () => {
   describe("menu{}", () => {
     test("the play view replaces the workbench nav with its own menu", () => {
       const memory = renderAt("/character/f1");
+
       screen.getByRole("heading", { name: "D&D Deck Designer", level: 1 });
       expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
 
@@ -24,11 +25,13 @@ describe("<CharacterPage />", () => {
         "—",
         "Delete character",
       ]);
+
       fireEvent.click(within(menu).getByRole("link", { name: "Card catalog" }));
+
       expect(memory.history.slice(-1)).toEqual(["/catalog/wizard"]);
     });
 
-    test("Add cards in the menu opens the catalog in selection mode on the character's class", () => {
+    test("Add cards in the menu opens the card picker on the character's class", () => {
       const memory = renderAt("/character/f1");
       const menu = screen.getByRole("navigation", { name: "Character menu" });
       fireEvent.click(within(menu).getByRole("link", { name: "Add cards" }));
@@ -40,6 +43,7 @@ describe("<CharacterPage />", () => {
     test("the back arrow goes home, not back through history", () => {
       const memory = renderAt("/character/f1");
       fireEvent.click(screen.getByRole("link", { name: "Back to your characters" }));
+
       expect(memory.history.slice(-1)).toEqual(["/"]);
     });
   });

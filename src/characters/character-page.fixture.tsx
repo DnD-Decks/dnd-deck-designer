@@ -1,20 +1,6 @@
-import {
-  fireEvent,
-  render,
-  screen,
-  waitForElementToBeRemoved,
-  within,
-} from "@testing-library/react";
-import { App } from "src/app/app.component";
+import { fireEvent, screen, waitForElementToBeRemoved, within } from "@testing-library/react";
 import { brunhilde } from "src/characters/character.fixture";
 import { characterStorage } from "src/services/character.storage";
-import { memoryLocation } from "wouter/memory-location";
-
-export const renderAt = (path: string) => {
-  const memory = memoryLocation({ path, record: true });
-  render(<App hook={memory.hook} />);
-  return memory;
-};
 
 export const stubClipboard = (writeText: (text: string) => Promise<void>) =>
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
@@ -40,18 +26,14 @@ export const zoomNames = (card: string) =>
 
 // each rest button names what it brings back as its description; the query fails if it doesn't
 export const restsDisabled = () => ({
-  short: (
-    screen.getByRole("button", {
-      name: "Short rest",
-      description: "Second Wind",
-    }) as HTMLButtonElement
-  ).disabled,
-  long: (
-    screen.getByRole("button", {
-      name: "Long rest",
-      description: "Everything",
-    }) as HTMLButtonElement
-  ).disabled,
+  short: screen.getByRole<HTMLButtonElement>("button", {
+    name: "Short rest",
+    description: "Second Wind",
+  }).disabled,
+  long: screen.getByRole<HTMLButtonElement>("button", {
+    name: "Long rest",
+    description: "Everything",
+  }).disabled,
 });
 
 // zooms the first unspent copy and spends it

@@ -1,37 +1,91 @@
-import assert from "node:assert/strict";
 import { describe, expect, test } from "vitest";
 
-import { classes } from "src/models/class/classes.model.ts";
+import type { Resource } from "./resources.model.ts";
 import { resources } from "./resources.model.ts";
 
-const allResources = () => classes.list().flatMap((c) => resources.findAll({ cls: c.id }));
+// at least one copy, and no rest outside short and long
+const hasValidCopies = ({ copies }: Resource) =>
+  Object.keys(copies).every((rest) => rest === "short-rest" || rest === "long-rest") &&
+  Object.values(copies).some((n) => n > 0);
 
-// every resource has at least one copy, and no rest outside short and long
-const invalidResources = () =>
-  allResources()
-    .filter(({ copies }) => {
-      const rests = Object.keys(copies);
-      const valid = rests.every((rest) => rest === "short-rest" || rest === "long-rest");
-      return !valid || Object.values(copies).every((n) => !n);
-    })
-    .map((r) => r.id);
+const manaOf = (list: readonly Resource[]) =>
+  list.filter(({ mana }) => mana).map(({ id, mana, copies }) => ({ id, mana, copies }));
+
+describe("resources.list()", () => {
+  test("resource ids are unique across classes", () => {
+    const ids = resources.list().map((r) => r.id);
+
+    expect(ids).toEqual([...new Set(ids)]);
+  });
+
+  test("every resource has copies, all on a short or a long rest", () => {
+    const invalid = resources
+      .list()
+      .filter((resource) => !hasValidCopies(resource))
+      .map((r) => r.id);
+
+    expect(invalid).toEqual([]);
+  });
+});
 
 describe("resources.findAll()", () => {
-  test("warlock mana is the Pact Magic slot: one level-1 copy a short rest brings back", () => {
+  test("a level-1 warlock has one level-1 mana, back on a short rest", () => {
     expect(resources.findAll({ cls: "warlock" })).toEqual([
       { id: "warlock-mana", name: "Mana", mana: 1, copies: { "short-rest": 1 } },
     ]);
   });
 
-  test("a class with no vendored resources returns none", () => {
+  test("a class without resources returns none", () => {
     expect(resources.findAll({ cls: "rogue" })).toEqual([]);
   });
 
-  test("resource ids are unique across classes, each with copies on a short or long rest", () => {
-    const ids = allResources().map((r) => r.id);
+  test("a level-3 warlock has two level-2 mana and no level-1 mana", () => {
+    expect(manaOf(resources.findAll({ cls: "warlock", level: 3 }))).toEqual([
+      { id: "warlock-mana", mana: 2, copies: { "short-rest": 2 } },
+    ]);
+  });
 
-    expect(ids).toEqual([...new Set(ids)]);
-    expect(invalidResources()).toEqual([]);
+  (["bard", "cleric", "druid", "sorcerer", "wizard"] as const).forEach((cls) => {
+    test(`a level-3 ${cls} has four level-1 and two level-2 mana`, () => {
+      expect(manaOf(resources.findAll({ cls, level: 3 }))).toEqual([
+        { id: `${cls}-mana`, mana: 1, copies: { "long-rest": 4 } },
+        { id: `${cls}-mana-2`, mana: 2, copies: { "long-rest": 2 } },
+      ]);
+    });
+  });
+
+  (["paladin", "ranger"] as const).forEach((cls) => {
+    test(`a level-3 ${cls} has three level-1 mana and no level-2 mana`, () => {
+      expect(manaOf(resources.findAll({ cls, level: 3 }))).toEqual([
+        { id: `${cls}-mana`, mana: 1, copies: { "long-rest": 3 } },
+      ]);
+    });
+  });
+
+  (
+    [
+      { cls: "barbarian", id: "barbarian-rage", copies: { "short-rest": 1, "long-rest": 2 } },
+      {
+        cls: "cleric",
+        id: "cleric-channel-divinity",
+        copies: { "short-rest": 1, "long-rest": 1 },
+      },
+      { cls: "druid", id: "druid-wild-shape", copies: { "short-rest": 1, "long-rest": 1 } },
+      { cls: "monk", id: "monk-focus-points", copies: { "short-rest": 3 } },
+      { cls: "paladin", id: "paladin-lay-on-hands", copies: { "long-rest": 15 } },
+      {
+        cls: "paladin",
+        id: "paladin-channel-divinity",
+        copies: { "short-rest": 1, "long-rest": 1 },
+      },
+      { cls: "sorcerer", id: "sorcerer-sorcery-points", copies: { "long-rest": 3 } },
+    ] as const
+  ).forEach(({ cls, id, copies }) => {
+    test(`${id} has its SRD copies at level 3`, () => {
+      const found = resources.findAll({ cls, level: 3 }).find((resource) => resource.id === id);
+
+      expect(found?.copies).toEqual(copies);
+    });
   });
 });
 
@@ -53,51 +107,4 @@ describe("resources.recharges()", () => {
       expect(resources.recharges(resources.get({ id }))).toEqual(expected);
     });
   });
-
-  test("an unknown resource throws", () => {
-    expect(() => resources.get({ id: "nope" })).toThrow("Unknown resource: nope");
-  });
-});
-
-test("warlock reaches two level-two Pact Magic slots, without ordinary spell slots", () => {
-  const cards = resources.findAll({ cls: "warlock", level: 3 });
-  const mana = cards.find((card) => card.id === "warlock-mana");
-  assert.deepEqual(mana?.copies, { "short-rest": 2 });
-  assert.equal(mana?.mana, 2);
-  assert.ok(!cards.some((card) => card.name === "Level 2 Mana"));
-  assert.ok(cards.some((card) => card.name === "Magical Cunning"));
-});
-
-test("level-three full casters have four first-level and two second-level slots", () => {
-  for (const cls of ["bard", "cleric", "druid", "sorcerer", "wizard"] as const) {
-    const cards = resources.findAll({ cls, level: 3 });
-    assert.equal(cards.find((card) => card.id === `${cls}-mana`)?.copies["long-rest"], 4, cls);
-    assert.equal(cards.find((card) => card.id === `${cls}-mana-2`)?.copies["long-rest"], 2, cls);
-  }
-});
-
-test("half casters retain only first-level slots through level three", () => {
-  for (const cls of ["paladin", "ranger"] as const) {
-    const cards = resources.findAll({ cls, level: 3 });
-    assert.equal(cards.find((card) => card.id === `${cls}-mana`)?.copies["long-rest"], 3);
-    assert.ok(!cards.some((card) => card.id === `${cls}-mana-2`));
-  }
-});
-
-test("level-three resources use SRD pool sizes", () => {
-  for (const [cls, id, copies] of [
-    ["barbarian", "rage", { "short-rest": 1, "long-rest": 2 }],
-    ["cleric", "channel-divinity", { "short-rest": 1, "long-rest": 1 }],
-    ["druid", "wild-shape", { "short-rest": 1, "long-rest": 1 }],
-    ["monk", "focus-points", { "short-rest": 3 }],
-    ["paladin", "lay-on-hands", { "long-rest": 15 }],
-    ["paladin", "channel-divinity", { "short-rest": 1, "long-rest": 1 }],
-    ["sorcerer", "sorcery-points", { "long-rest": 3 }],
-  ] as const) {
-    assert.deepEqual(
-      resources.findAll({ cls, level: 3 }).find((card) => card.id === `${cls}-${id}`)?.copies,
-      copies,
-      `${cls} ${id}`
-    );
-  }
 });

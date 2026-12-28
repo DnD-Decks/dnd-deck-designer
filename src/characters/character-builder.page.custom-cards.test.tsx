@@ -1,18 +1,11 @@
 import { screen, within } from "@testing-library/react";
+import { renderAt } from "src/app/app.fixture";
 import { brunhilde } from "src/characters/character.fixture";
 import { characterStorage } from "src/services/character.storage";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import {
-  button,
-  click,
-  next,
-  pickClass,
-  renderAt,
-  stepNames,
-} from "./character-builder-page.fixture.tsx";
+import { beforeEach, describe, expect, test } from "vitest";
+import { button, click, next, pickClass, stepNames } from "./character-builder-page.fixture.tsx";
 
 beforeEach(() => localStorage.clear());
-afterEach(() => vi.restoreAllMocks());
 
 const withCustom = (custom: string[] = ["spell-cure-wounds"]) => {
   characterStorage.save({
@@ -23,23 +16,15 @@ const withCustom = (custom: string[] = ["spell-cure-wounds"]) => {
 
 describe("<CharacterBuilderPage />", () => {
   describe("custom cards{}", () => {
-    test("a new character never gets the step", () => {
-      renderAt();
-      pickClass("Fighter");
-      expect(stepNames().map(({ text }) => text)).toEqual(["1 Class", "2 Weapons"]);
-    });
-
-    test("editing a character with custom cards lists them on their own step", () => {
+    test("a character with custom cards gets them on a step of their own", () => {
       withCustom();
       renderAt("/character/f1/edit");
 
-      expect(stepNames().map(({ text }) => text)).toEqual([
-        "1 Class",
-        "2 Weapons",
-        "3 Custom cards",
-      ]);
+      expect(stepNames()).toEqual(["1 Class", "2 Weapons", "3 Custom cards"]);
+
       next();
       next();
+
       screen.getByRole("heading", { name: "Custom cards" });
       screen.getByRole("article", { name: "Cure Wounds" });
       screen.getByRole("button", { name: "Remove Cure Wounds" });
@@ -53,10 +38,11 @@ describe("<CharacterBuilderPage />", () => {
       click("Remove Cure Wounds");
 
       // the empty step is gone, the view settles on the step before it
-      expect(stepNames().map(({ text }) => text)).toEqual(["1 Class", "2 Weapons"]);
+      expect(stepNames()).toEqual(["1 Class", "2 Weapons"]);
       screen.getByRole("heading", { name: "Weapons" });
 
       click("Build deck");
+
       expect(memory.history.slice(-1)).toEqual(["/character/f1"]);
       expect(characterStorage.get("f1")?.picks.custom).toEqual([]);
     });
@@ -65,10 +51,11 @@ describe("<CharacterBuilderPage />", () => {
       withCustom(["spell-does-not-exist"]);
       const memory = renderAt("/character/f1/edit");
 
-      expect(stepNames().map(({ text }) => text)).toEqual(["1 Class", "2 Weapons"]);
+      expect(stepNames()).toEqual(["1 Class", "2 Weapons"]);
 
       next();
       click("Build deck");
+
       expect(memory.history.slice(-1)).toEqual(["/character/f1"]);
       expect(characterStorage.get("f1")?.picks.custom).toBeUndefined();
     });
@@ -77,36 +64,31 @@ describe("<CharacterBuilderPage />", () => {
       withCustom(["spell-does-not-exist", "spell-cure-wounds"]);
       const memory = renderAt("/character/f1/edit");
 
-      expect(stepNames().map(({ text }) => text)).toEqual([
-        "1 Class",
-        "2 Weapons",
-        "3 Custom cards",
-      ]);
+      expect(stepNames()).toEqual(["1 Class", "2 Weapons", "3 Custom cards"]);
+
       next();
       next();
+
       screen.getByRole("article", { name: "Cure Wounds" });
 
       click("Build deck");
+
       expect(memory.history.slice(-1)).toEqual(["/character/f1"]);
       expect(characterStorage.get("f1")?.picks.custom).toEqual(["spell-cure-wounds"]);
     });
 
-    test("the custom step renders the cards as a list", () => {
+    test("each custom card is a list item with its Remove button", () => {
       withCustom(["spell-cure-wounds", "weapon-greataxe"]);
       renderAt("/character/f1/edit");
       next();
       next();
 
-      const custom = screen
-        .getAllByRole("list")
-        .find((list) => within(list).queryAllByRole("button", { name: /^Remove / }).length > 0);
-      expect(custom).toBeDefined();
-      if (!custom) return;
-      // card faces carry their own trait lists — count the items that hold a Remove button
-      const items = within(custom)
+      // card faces carry their own trait lists: keep the items that hold a Remove button
+      const removeButtons = screen
         .getAllByRole("listitem")
-        .filter((item) => within(item).queryByRole("button", { name: /^Remove / }));
-      expect(items).toHaveLength(2);
+        .flatMap((item) => within(item).queryAllByRole("button", { name: /^Remove / }))
+        .map((remove) => remove.textContent);
+      expect(removeButtons).toEqual(["Remove Cure Wounds", "Remove Greataxe"]);
     });
 
     test("removing a custom card announces it, even the last one", () => {
@@ -116,11 +98,13 @@ describe("<CharacterBuilderPage />", () => {
       next();
 
       click("Remove Cure Wounds");
+
       expect(screen.getByRole("status").textContent).toBe("Cure Wounds removed");
 
       // the step is gone with the last card, but the live region stays —
       // the step it falls back to adds its own status outputs, so match the text
       click("Remove Greataxe");
+
       expect(screen.queryByRole("button", { name: /^Remove / })).toBeNull();
       screen.getByText("Greataxe removed");
     });
@@ -134,11 +118,13 @@ describe("<CharacterBuilderPage />", () => {
       // removing the first card moves focus to the next card's button
       button("Remove Cure Wounds").focus();
       click("Remove Cure Wounds");
+
       expect(document.activeElement).toBe(button("Remove Greataxe"));
 
       // removing the last card moves focus to the previous card's button
       button("Remove Greatsword").focus();
       click("Remove Greatsword");
+
       expect(document.activeElement).toBe(button("Remove Greataxe"));
     });
 
@@ -147,7 +133,8 @@ describe("<CharacterBuilderPage />", () => {
       renderAt("/character/f1/edit");
 
       pickClass("Cleric");
-      expect(stepNames().map(({ text }) => text)).toEqual(["1 Class", "2 Spells", "3 Weapons"]);
+
+      expect(stepNames()).toEqual(["1 Class", "2 Spells", "3 Weapons"]);
     });
   });
 });

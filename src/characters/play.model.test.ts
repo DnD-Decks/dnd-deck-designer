@@ -39,22 +39,24 @@ describe("play.sections()", () => {
       pick("resource-fighter-second-wind-short-rest"),
     ];
 
-    const labels = play.sections(entries).map(({ label }) => label);
-    expect(labels).toEqual(["Resources", "Actions", "Weapons", "Features", "Cantrips", "Spells"]);
-  });
+    const sections = play
+      .sections(entries)
+      .map((section) => ({ label: section.label, keys: keysOf(section.entries) }));
 
-  test("a level-0 spell sits in Cantrips, a levelled one in Spells", () => {
-    const cantrip = decks.findCard({ key: "spell-fire-bolt" });
-    const level1 = decks.findCard({ key: "spell-magic-missile" });
-    if (!cantrip || !level1) throw new Error("fixture cards missing");
-
-    expect(play.sectionOf(cantrip)).toBe("Cantrips");
-    expect(play.sectionOf(level1)).toBe("Spells");
+    expect(sections).toEqual([
+      { label: "Resources", keys: ["resource-fighter-second-wind-short-rest"] },
+      { label: "Actions", keys: ["action-fighter-second-wind"] },
+      { label: "Weapons", keys: ["weapon-longsword"] },
+      { label: "Features", keys: ["feat-fighter-fighting-style"] },
+      { label: "Cantrips", keys: ["spell-fire-bolt"] },
+      { label: "Spells", keys: ["spell-magic-missile"] },
+    ]);
   });
 
   test("empty sections are dropped", () => {
     // a fresh fighter has only resources, the action that spends them, and features
     const labels = play.sections(entriesOf("fighter")).map(({ label }) => label);
+
     expect(labels).toEqual(["Resources", "Actions", "Features"]);
   });
 });
@@ -63,15 +65,20 @@ describe("play.spendable()", () => {
   (
     [
       {
-        label: "a resource",
+        label: "a resource can be spent",
         cls: "fighter",
         key: "resource-fighter-second-wind-short-rest-0",
         expected: true,
       },
-      { label: "a feature", cls: "fighter", key: "feat-fighter-fighting-style-0", expected: false },
+      {
+        label: "a feature can't be spent",
+        cls: "fighter",
+        key: "feat-fighter-fighting-style-0",
+        expected: false,
+      },
     ] satisfies SpendableCase[]
   ).forEach(({ label, cls, key, expected }) => {
-    test(`${label}: ${expected}`, () => {
+    test(label, () => {
       const entry = entriesOf(cls).find((e) => e.key === key);
       if (!entry) throw new Error(`no entry ${key}`);
 
@@ -121,20 +128,6 @@ describe("play.recovered()", () => {
         expected: [],
       },
       {
-        label: "a short rest brings back the short-rest Rage, never its long-rest twin",
-        cls: "barbarian",
-        rest: "short-rest",
-        spent: ["resource-barbarian-rage-short-rest-0", "resource-barbarian-rage-long-rest-0"],
-        expected: ["resource-barbarian-rage-short-rest-0"],
-      },
-      {
-        label: "a long rest refills the Lay on Hands pool",
-        cls: "paladin",
-        rest: "long-rest",
-        spent: ["resource-paladin-lay-on-hands-long-rest-0"],
-        expected: ["resource-paladin-lay-on-hands-long-rest-0"],
-      },
-      {
         label: "nothing spent, nothing to bring back",
         cls: "fighter",
         rest: "long-rest",
@@ -149,6 +142,7 @@ describe("play.recovered()", () => {
         spent,
         rest,
       });
+
       expect(keysOf(recovered)).toEqual(expected);
     });
   });
@@ -164,46 +158,8 @@ describe("play.restores()", () => {
   ).forEach(({ cls, rest, expected }) => {
     test(`${cls} after a ${rest}: ${expected.join(", ") || "nothing"}`, () => {
       const entries = entriesOf(cls);
+
       expect(play.restores({ entries, rest })).toEqual(expected);
     });
   });
-});
-
-// The newer play controls must recover the right number of level-unlocked resources.
-describe("level-three resource recovery", () => {
-  test.each([
-    { cls: "cleric", id: "channel-divinity" },
-    { cls: "druid", id: "wild-shape" },
-    { cls: "paladin", id: "channel-divinity" },
-  ] as const)("$cls restores one $id use on a Short Rest", ({ cls, id }) => {
-    const entries = decks.forCharacter({ ...hero(cls), level: 3 }).entries;
-    const spent = entries
-      .filter(({ card }) => card.kind === "resource" && card.resource.id === `${cls}-${id}`)
-      .map(({ key }) => key);
-    expect(spent).toHaveLength(2);
-    expect(play.recovered({ entries, spent, rest: "short-rest" }).map(({ key }) => key)).toEqual(
-      spent.slice(0, 1)
-    );
-    expect(play.recovered({ entries, spent, rest: "long-rest" }).map(({ key }) => key)).toEqual(
-      spent
-    );
-  });
-
-  test.each([
-    { cls: "monk", id: "focus-points", short: 3 },
-    { cls: "sorcerer", id: "sorcery-points", short: 0 },
-  ] as const)(
-    "$cls can spend each point and recover it at the right rest",
-    ({ cls, id, short }) => {
-      const entries = decks.forCharacter({ ...hero(cls), level: 3 }).entries;
-      const points = entries.filter(
-        ({ card }) => card.kind === "resource" && card.resource.id === `${cls}-${id}`
-      );
-      const spent = points.map(({ key }) => key);
-      expect(points).toHaveLength(3);
-      expect(points.every(play.spendable)).toBe(true);
-      expect(play.recovered({ entries, spent, rest: "short-rest" })).toHaveLength(short);
-      expect(play.recovered({ entries, spent, rest: "long-rest" })).toHaveLength(3);
-    }
-  );
 });

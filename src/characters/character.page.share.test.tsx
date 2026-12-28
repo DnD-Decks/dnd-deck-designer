@@ -1,16 +1,11 @@
 import { fireEvent, screen, within } from "@testing-library/react";
+import { renderAt } from "src/app/app.fixture";
 import { brunhilde } from "src/characters/character.fixture";
 import { characters } from "src/characters/character.model";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import {
-  renderAt,
-  seedBrunhildeOnGrid,
-  sharedCode,
-  stubClipboard,
-} from "./character-page.fixture.tsx";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { seedBrunhildeOnGrid, sharedCode, stubClipboard } from "./character-page.fixture.tsx";
 
 beforeEach(seedBrunhildeOnGrid);
-afterEach(() => vi.restoreAllMocks());
 
 describe("<CharacterPage />", () => {
   describe("share{}", () => {
@@ -24,8 +19,10 @@ describe("<CharacterPage />", () => {
       const status = await screen.findByText(/link copied/i);
       const menu = within(screen.getByRole("navigation", { name: "Character menu" }));
       expect(menu.getByRole("status")).toBe(status);
+
       const imported = characters.fromShareCode(sharedCode(writeText.mock.calls[0]?.[0]));
-      expect({ ...imported, id: "new" }).toEqual({ ...brunhilde(), id: "new" });
+
+      expect(imported).toEqual({ ...brunhilde(), id: expect.any(String) });
     });
 
     test("when the clipboard refuses, the link is shown to copy by hand", async () => {
@@ -34,9 +31,10 @@ describe("<CharacterPage />", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "Share" }));
 
-      const field = await screen.findByRole("textbox", { name: "Share link" });
-      const imported = characters.fromShareCode(sharedCode((field as HTMLInputElement).value));
-      expect({ ...imported, id: "new" }).toEqual({ ...brunhilde(), id: "new" });
+      const field = await screen.findByRole<HTMLInputElement>("textbox", { name: "Share link" });
+      const imported = characters.fromShareCode(sharedCode(field.value));
+
+      expect(imported).toEqual({ ...brunhilde(), id: expect.any(String) });
     });
   });
 });

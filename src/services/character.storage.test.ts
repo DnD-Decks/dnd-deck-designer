@@ -26,6 +26,7 @@ describe("characterStorage{}", () => {
   test("saves characters and reads them back", () => {
     characterStorage.save(brunhilde());
     characterStorage.save(elminster());
+
     expect(characterStorage.list()).toEqual([brunhilde(), elminster()]);
     expect(characterStorage.get("w1")).toEqual(elminster());
   });
@@ -33,6 +34,7 @@ describe("characterStorage{}", () => {
   test("saving an existing id replaces it", () => {
     characterStorage.save(brunhilde());
     characterStorage.save({ ...brunhilde(), name: "Hilde" });
+
     expect(characterStorage.list()).toEqual([{ ...brunhilde(), name: "Hilde" }]);
   });
 
@@ -40,6 +42,7 @@ describe("characterStorage{}", () => {
     characterStorage.save(brunhilde());
     characterStorage.setSpent({ id: "f1", spent: ["resource-fighter-second-wind-short-rest-0"] });
     characterStorage.remove("f1");
+
     expect({ list: characterStorage.list(), spent: characterStorage.spent("f1") }).toEqual({
       list: [],
       spent: [],
@@ -49,6 +52,7 @@ describe("characterStorage{}", () => {
   test("keeps spent cards per character", () => {
     characterStorage.setSpent({ id: "f1", spent: ["resource-fighter-second-wind-short-rest-0"] });
     characterStorage.setSpent({ id: "w1", spent: ["resource-wizard-mana-long-rest-0"] });
+
     expect({ f1: characterStorage.spent("f1"), w1: characterStorage.spent("w1") }).toEqual({
       f1: ["resource-fighter-second-wind-short-rest-0"],
       w1: ["resource-wizard-mana-long-rest-0"],
@@ -60,6 +64,7 @@ describe("characterStorage{}", () => {
     characterStorage.save(elminster());
     characterStorage.setLastPlayed("f1");
     characterStorage.setLastPlayed("w1");
+
     expect(characterStorage.lastPlayed()).toEqual(elminster());
   });
 
@@ -81,6 +86,7 @@ describe("characterStorage{}", () => {
     test(`has no last played character when ${label}`, () => {
       characterStorage.save(brunhilde());
       setup();
+
       expect(characterStorage.lastPlayed()).toBeUndefined();
     });
   });
@@ -90,18 +96,21 @@ describe("characterStorage{}", () => {
     characterStorage.save(elminster());
     characterStorage.setLastPlayed("f1");
     characterStorage.remove("w1");
+
     expect(characterStorage.lastPlayed()).toEqual(brunhilde());
   });
 
   test("skips a stored entry that is not a valid character", () => {
     const corrupt = { id: "x", cls: "illithid" };
     localStorage.setItem("dnd-deck-designer:characters", JSON.stringify([brunhilde(), corrupt]));
+
     expect(characterStorage.list()).toEqual([brunhilde()]);
   });
 
   test("reads corrupt JSON as empty", () => {
     localStorage.setItem("dnd-deck-designer:characters", "{not json");
     localStorage.setItem("dnd-deck-designer:play", "{not json");
+
     expect({ list: characterStorage.list(), spent: characterStorage.spent("f1") }).toEqual({
       list: [],
       spent: [],
@@ -110,6 +119,7 @@ describe("characterStorage{}", () => {
 
   test("without storage, reads are empty and writes report failure", () => {
     blockStorage();
+
     expect({
       list: characterStorage.list(),
       saved: characterStorage.save(brunhilde()),

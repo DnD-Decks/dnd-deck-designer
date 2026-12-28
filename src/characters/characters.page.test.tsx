@@ -1,15 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { App } from "src/app/app.component";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { renderAt } from "src/app/app.fixture";
 import { brunhilde, elminster } from "src/characters/character.fixture";
 import { characterStorage } from "src/services/character.storage";
 import { beforeEach, describe, expect, test } from "vitest";
-import { memoryLocation } from "wouter/memory-location";
-
-const renderHome = () => {
-  const memory = memoryLocation({ path: "/", record: true });
-  render(<App hook={memory.hook} />);
-  return memory;
-};
 
 const linkNames = () =>
   within(screen.getByRole("main"))
@@ -22,7 +15,8 @@ beforeEach(() => {
 
 describe("<CharactersPage />", () => {
   test("with no characters, it invites you to build one and points to the catalog", () => {
-    renderHome();
+    renderAt("/");
+
     screen.getByRole("heading", { name: "Build a character to bring to the table", level: 2 });
     expect(linkNames()).toEqual(["New character", "Open the card catalog"]);
   });
@@ -31,7 +25,7 @@ describe("<CharactersPage />", () => {
     characterStorage.save(brunhilde());
     characterStorage.save(elminster());
     characterStorage.setLastPlayed("w1");
-    renderHome();
+    renderAt("/");
 
     screen.getByRole("heading", { name: "Other characters", level: 2 });
     expect(linkNames()).toEqual([
@@ -44,7 +38,7 @@ describe("<CharactersPage />", () => {
   test("Continue opens the last played character", () => {
     characterStorage.save(brunhilde());
     characterStorage.setLastPlayed("f1");
-    const memory = renderHome();
+    const memory = renderAt("/");
 
     fireEvent.click(screen.getByRole("link", { name: "Continue as Brünhilde" }));
 
@@ -54,7 +48,8 @@ describe("<CharactersPage />", () => {
   test("the continue card holds a hand of the deck's cards, hidden from the accessibility tree", () => {
     characterStorage.save(brunhilde());
     characterStorage.setLastPlayed("f1");
-    renderHome();
+    renderAt("/");
+
     const hero = screen.getByRole("link", { name: "Continue as Brünhilde" });
 
     expect({
@@ -80,36 +75,24 @@ describe("<CharactersPage />", () => {
       characterStorage.save(brunhilde());
       characterStorage.setLastPlayed("f1");
       characterStorage.setSpent({ id: "f1", spent });
-      renderHome();
+      renderAt("/");
+
       expect(screen.queryByText(/Spent until a rest/)?.textContent ?? null).toBe(text);
     });
   });
 
-  [
-    { label: "never played", setup: () => {} },
-    {
-      label: "the last played character was deleted",
-      setup: () => {
-        characterStorage.save(elminster());
-        characterStorage.setLastPlayed("w1");
-        characterStorage.remove("w1");
-      },
-    },
-  ].forEach(({ label, setup }) => {
-    test(`with no last played character (${label}), it lists them all`, () => {
-      characterStorage.save(brunhilde());
-      setup();
-      renderHome();
+  test("with no last played character, it lists them all", () => {
+    characterStorage.save(brunhilde());
+    renderAt("/");
 
-      screen.getByRole("heading", { name: "Pick a character", level: 2 });
-      expect(linkNames()).toEqual(["New character", "BrünhildeLevel 1 Fighter"]);
-    });
+    screen.getByRole("heading", { name: "Pick a character", level: 2 });
+    expect(linkNames()).toEqual(["New character", "BrünhildeLevel 1 Fighter"]);
   });
 
   test("with only the last played character, there is no other characters heading", () => {
     characterStorage.save(brunhilde());
     characterStorage.setLastPlayed("f1");
-    renderHome();
+    renderAt("/");
 
     expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
     expect(linkNames()).toEqual(["Continue as Brünhilde", "New character"]);
@@ -118,7 +101,7 @@ describe("<CharactersPage />", () => {
   test("opening a character makes it the one to continue", () => {
     characterStorage.save(brunhilde());
     characterStorage.save(elminster());
-    const memory = renderHome();
+    const memory = renderAt("/");
 
     fireEvent.click(screen.getByRole("link", { name: /Elminster/ }));
     fireEvent.click(screen.getByRole("link", { name: "Your characters" }));

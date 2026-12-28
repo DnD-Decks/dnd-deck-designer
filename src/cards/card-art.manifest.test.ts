@@ -29,7 +29,7 @@ describe("artManifest()", () => {
   });
 });
 
-describe("art", () => {
+describe("art{}", () => {
   test("lists the files in public/art", () => {
     expect(art.painting("fire-bolt")).toBe("/art/fire-bolt.webp");
   });

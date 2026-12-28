@@ -1,15 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { App } from "src/app/app.component";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { renderAt } from "src/app/app.fixture";
 import { brunhilde } from "src/characters/character.fixture";
 import { characterStorage } from "src/services/character.storage";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { memoryLocation } from "wouter/memory-location";
-
-const renderAt = (path: string) => {
-  const memory = memoryLocation({ path, record: true });
-  render(<App hook={memory.hook} />);
-  return memory;
-};
 
 beforeEach(() => {
   localStorage.clear();
@@ -20,37 +13,40 @@ afterEach(() => vi.restoreAllMocks());
 const last = (memory: ReturnType<typeof renderAt>) => memory.history.slice(-1);
 
 describe("<AddCardsPage />", () => {
-  test("the page is named after the character", () => {
+  test("opens on the character's class, and is named after the character", () => {
     renderAt("/character/f1/add");
 
     screen.getByRole("heading", { name: "Add cards to Brünhilde" });
     screen.getByRole("main", { name: "Add cards to Brünhilde" });
-  });
-
-  test("the bare add route redirects to the character's class", () => {
-    renderAt("/character/f1/add");
     screen.getByRole("region", { name: "Fighter cards" });
   });
 
-  test("an unknown character goes home; an unknown class falls back to the character's", () => {
+  test("an unknown character goes home", () => {
     const memory = renderAt("/character/nobody/add/wizard");
-    expect(last(memory)).toEqual(["/"]);
 
+    expect(last(memory)).toEqual(["/"]);
+  });
+
+  test("an unknown class falls back to the character's", () => {
     renderAt("/character/f1/add/not-a-class");
+
     screen.getByRole("region", { name: "Fighter cards" });
   });
 
-  test("tapping the centred card selects it, and the count appears", () => {
+  test("tapping the centred card selects it, and the count appears until it is tapped again", () => {
     renderAt("/character/f1/add");
+
     expect(screen.queryByRole("button", { name: /add to brünhilde/i })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Go to Greataxe" }));
     const card = screen.getByRole("button", { name: "Greataxe" });
     fireEvent.click(card);
+
     expect(card.getAttribute("aria-pressed")).toBe("true");
     screen.getByRole("button", { name: "Add to Brünhilde (1)" });
 
     fireEvent.click(card);
+
     expect(card.getAttribute("aria-pressed")).toBe("false");
     expect(screen.queryByRole("button", { name: /add to brünhilde/i })).toBeNull();
   });

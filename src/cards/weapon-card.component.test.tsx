@@ -9,6 +9,7 @@ const longbow = weapons.get({ id: "longbow" });
 describe("<WeaponCard />", () => {
   test("the card is an article labeled by the weapon name", () => {
     render(<WeaponCard weapon={longsword} />);
+
     screen.getByRole("article", { name: "Longsword" });
     screen.getByRole("heading", { name: "Longsword", level: 3 });
   });

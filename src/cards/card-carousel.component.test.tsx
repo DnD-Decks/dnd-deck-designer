@@ -28,31 +28,37 @@ describe("<CardCarousel />", () => {
 
   test("Next and Previous move the position line and disable at the ends", () => {
     render(<CardCarousel label="Fighter cards" entries={three} />);
-    const previous = screen.getByRole("button", { name: "Previous card" });
-    const next = screen.getByRole("button", { name: "Next card" });
+
+    const previous = screen.getByRole<HTMLButtonElement>("button", { name: "Previous card" });
+    const next = screen.getByRole<HTMLButtonElement>("button", { name: "Next card" });
 
     screen.getByText("Resources · 1 / 3");
-    expect((previous as HTMLButtonElement).disabled).toBe(true);
-    expect((next as HTMLButtonElement).disabled).toBe(false);
+    expect(previous.disabled).toBe(true);
+    expect(next.disabled).toBe(false);
 
     fireEvent.click(next);
+
     screen.getByText("Class Features · 2 / 3");
-    expect((previous as HTMLButtonElement).disabled).toBe(false);
+    expect(previous.disabled).toBe(false);
 
     fireEvent.click(next);
+
     screen.getByText("Class Features · 3 / 3");
-    expect((next as HTMLButtonElement).disabled).toBe(true);
+    expect(next.disabled).toBe(true);
 
     fireEvent.click(previous);
+
     screen.getByText("Class Features · 2 / 3");
   });
 
   test("a thumbnail jumps to its card and is marked current", () => {
     render(<CardCarousel label="Fighter cards" entries={three} />);
+
     const thumb = screen.getByRole("button", { name: "Go to Weapon Mastery" });
     expect(thumb.getAttribute("aria-current")).toBe("false");
 
     fireEvent.click(thumb);
+
     screen.getByText("Class Features · 3 / 3");
     expect(thumb.getAttribute("aria-current")).toBe("true");
   });
@@ -62,13 +68,15 @@ describe("<CardCarousel />", () => {
     const carousel = screen.getByRole("region", { name: "Fighter cards" });
 
     fireEvent.keyDown(carousel, { key: "ArrowRight" });
+
     screen.getByText("Class Features · 2 / 3");
 
     fireEvent.keyDown(carousel, { key: "ArrowLeft" });
+
     screen.getByText("Resources · 1 / 3");
   });
 
-  test("the card prop makes the centred card a button with its name and pressed state", () => {
+  test("only the centred card is a button, with its own name, pressed state and tap", () => {
     const tapped: string[] = [];
     render(
       <CardCarousel
@@ -84,19 +92,20 @@ describe("<CardCarousel />", () => {
 
     const centred = screen.getByRole("button", { name: "Pick Second Wind (Short Rest)" });
     expect(centred.getAttribute("aria-pressed")).toBe("true");
-    // only the centred slide is tappable
     expect(screen.queryByRole("button", { name: "Pick Fighting Style" })).toBeNull();
 
     fireEvent.click(centred);
+
     expect(tapped).toEqual([three[0].key]);
 
     fireEvent.click(screen.getByRole("button", { name: "Next card" }));
+
     const moved = screen.getByRole("button", { name: "Pick Fighting Style" });
     expect(moved.getAttribute("aria-pressed")).toBe("false");
     expect(screen.queryByRole("button", { name: "Pick Second Wind (Short Rest)" })).toBeNull();
   });
 
-  test("below renders for the current entry only", () => {
+  test("what goes below the cards follows the current one", () => {
     render(
       <CardCarousel
         label="Fighter cards"
@@ -105,25 +114,26 @@ describe("<CardCarousel />", () => {
       />
     );
 
-    expect(screen.getAllByText(/^Under /)).toHaveLength(1);
-    screen.getByText(`Under ${three[0].key}`);
+    expect(screen.getByText(/^Under /).textContent).toBe(`Under ${three[0].key}`);
 
     fireEvent.click(screen.getByRole("button", { name: "Next card" }));
-    screen.getByText(`Under ${three[1].key}`);
-    expect(screen.queryByText(`Under ${three[0].key}`)).toBeNull();
+
+    expect(screen.getByText(/^Under /).textContent).toBe(`Under ${three[1].key}`);
   });
 
-  test("a shrinking deck clamps the position to the last card", () => {
+  test("when the deck shrinks, the position moves to its last card", () => {
     const { rerender } = render(<CardCarousel label="Fighter cards" entries={three} />);
     fireEvent.click(screen.getByRole("button", { name: "Next card" }));
     fireEvent.click(screen.getByRole("button", { name: "Next card" }));
+
     screen.getByText("Class Features · 3 / 3");
 
     rerender(<CardCarousel label="Fighter cards" entries={three.slice(0, 2)} />);
+
     screen.getByText("Class Features · 2 / 2");
   });
 
-  test("the card prop returning undefined leaves the centred card non-tappable", () => {
+  test("a centred card with no tap action is not a button", () => {
     render(<CardCarousel label="Fighter cards" entries={three} card={() => undefined} />);
 
     // the card face is still there, just not a button
