@@ -145,14 +145,15 @@ export const decks = {
     cls,
     level = 1,
     land,
-    subclass = "champion",
+    subclass,
   }: {
     cls: CharacterClass;
     level?: CharacterLevel;
     land?: LandType;
     subclass?: SubclassId;
   }): Deck {
-    const cacheKey = `${cls}-${level}-${land ?? "temperate"}-${subclass}`;
+    const variant = progression.variant({ cls, level, land, subclass });
+    const cacheKey = `${cls}-${level}-${variant.land}-${variant.subclass}`;
     const cached = CACHE.get(cacheKey);
     if (cached) return cached;
 

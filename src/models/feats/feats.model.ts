@@ -19,6 +19,7 @@ import type { CharacterClass } from "src/models/class/classes.model";
 import type { CharacterLevel, SubclassId } from "src/models/class/progression.model";
 import type { Provenance } from "src/models/provenance/provenance.model";
 import { classes } from "../class/classes.model.ts";
+import { progression } from "../class/progression.model.ts";
 
 export type Feat = {
   id: string;
@@ -61,13 +62,12 @@ export const feats = {
   findAll({
     cls,
     level = 1,
-    subclass = "champion",
+    subclass,
   }: { cls: CharacterClass; level?: CharacterLevel; subclass?: SubclassId }): Feat[] {
     // feats carry no icon of their own; the class badge gives every feat card its identity
     const icon = classes.find({ id: cls })?.icon;
     return (CLASS_DATA[cls] ?? [])
-      .filter((feat) => (feat.level ?? 1) <= level)
-      .filter((feat) => !feat.subclass || feat.subclass === subclass)
+      .filter((feat) => progression.unlocked({ item: feat, level, subclass }))
       .map((feat) => ({
         ...feat,
         icon,

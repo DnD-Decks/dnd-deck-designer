@@ -33,33 +33,25 @@ function parseBuild(value: unknown) {
   const { name, cls, level, land, subclass, picks } = value;
   if (typeof name !== "string" || name.trim() === "") return undefined;
   if (typeof cls !== "string" || !progression.isLevel(level) || !isRecord(picks)) return undefined;
-  if (land !== undefined && (cls !== "druid" || level !== 3 || !progression.isLand(land)))
-    return undefined;
-  if (
-    subclass !== undefined &&
-    (cls !== "fighter" || level !== 3 || !progression.isSubclass(subclass))
-  )
-    return undefined;
-
   const found = classes.find({ id: cls });
   if (!found) return undefined;
 
-  const selected = progression.isSubclass(subclass) ? { subclass } : {};
-  const ruleIds = new Set<string>(
-    choices.for({ cls: found.id, level, ...selected }).map((rule) => rule.id)
-  );
+  const at = { cls: found.id, level };
+  const knownLand = progression.lands(at).find((option) => option === land);
+  const knownSubclass = progression.subclasses(at).find(({ id }) => id === subclass)?.id;
+  if (land !== undefined && !knownLand) return undefined;
+  if (subclass !== undefined && !knownSubclass) return undefined;
+  const variant = {
+    ...(knownLand && { land: knownLand }),
+    ...(knownSubclass && { subclass: knownSubclass }),
+  };
+
+  const ruleIds = new Set<string>(choices.for({ ...at, ...variant }).map((rule) => rule.id));
   const badRule = ([rule, ids]: [string, unknown]) =>
     (rule !== "custom" && !ruleIds.has(rule)) || !isStringList(ids);
   if (Object.entries(picks).some(badRule)) return undefined;
 
-  const build: Build = {
-    name,
-    cls: found.id,
-    level,
-    picks: picks as Picks,
-    ...(progression.isLand(land) ? { land } : {}),
-    ...selected,
-  };
+  const build: Build = { name, ...at, picks: picks as Picks, ...variant };
   return hasUnknownPick(build) ? undefined : build;
 }
 

@@ -75,4 +75,20 @@ describe("Battle Master builder", () => {
     screen.getByRole("article", { name: "Improved Critical" });
     expect(screen.queryByRole("article", { name: "Superiority Die (Short Rest)" })).toBeNull();
   });
+
+  test("lowering the level hides the subclass, and raising it again brings it back", () => {
+    characterStorage.save({ ...brunhilde(), level: 3, subclass: "battle-master" });
+    renderAt("/character/f1/edit");
+    choose({ name: "Character level", value: "2" });
+    expect(screen.queryByRole("combobox", { name: "Subclass" })).toBeNull();
+    choose({ name: "Character level", value: "3" });
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Subclass" }).value).toBe(
+      "battle-master"
+    );
+
+    choose({ name: "Character level", value: "2" });
+    next();
+    click("Build deck");
+    expect(characterStorage.get("f1")).toEqual({ ...brunhilde(), level: 2 });
+  });
 });
