@@ -1,24 +1,4 @@
-import barbarianResourcesData from "../../data/resources/barbarian-resources.json" with {
-  type: "json",
-};
-import bardResourcesData from "../../data/resources/bard-resources.json" with { type: "json" };
-import clericResourcesData from "../../data/resources/cleric-resources.json" with { type: "json" };
-import druidResourcesData from "../../data/resources/druid-resources.json" with { type: "json" };
-import fighterResourcesData from "../../data/resources/fighter-resources.json" with {
-  type: "json",
-};
-import monkResourcesData from "../../data/resources/monk-resources.json" with { type: "json" };
-import paladinResourcesData from "../../data/resources/paladin-resources.json" with {
-  type: "json",
-};
-import rangerResourcesData from "../../data/resources/ranger-resources.json" with { type: "json" };
-import sorcererResourcesData from "../../data/resources/sorcerer-resources.json" with {
-  type: "json",
-};
-import warlockResourcesData from "../../data/resources/warlock-resources.json" with {
-  type: "json",
-};
-import wizardResourcesData from "../../data/resources/wizard-resources.json" with { type: "json" };
+import resourcesData from "../../data/resources/resources.json" with { type: "json" };
 
 import type { CharacterClass } from "src/models/class/classes.model";
 import type { CharacterLevel, SubclassId } from "src/models/class/progression.model";
@@ -43,19 +23,7 @@ export type Resource = {
   provenance?: Provenance;
 };
 
-const CLASS_DATA: Partial<Record<CharacterClass, Resource[]>> = {
-  barbarian: barbarianResourcesData as Resource[],
-  bard: bardResourcesData as Resource[],
-  cleric: clericResourcesData as Resource[],
-  druid: druidResourcesData as Resource[],
-  paladin: paladinResourcesData as Resource[],
-  ranger: rangerResourcesData as Resource[],
-  sorcerer: sorcererResourcesData as Resource[],
-  warlock: warlockResourcesData as Resource[],
-  wizard: wizardResourcesData as Resource[],
-  fighter: fighterResourcesData as Resource[],
-  monk: monkResourcesData as Resource[],
-};
+const CLASS_DATA = resourcesData as Partial<Record<CharacterClass, Resource[]>>;
 
 const TABLE = lookup({ items: Object.values(CLASS_DATA).flat(), key: "id", label: "resource" });
 

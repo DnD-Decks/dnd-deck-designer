@@ -20,8 +20,8 @@ Every card the deck renders (`src/decks/deck.model.ts` → `DeckCard`) gets exac
 | --- | --- | --- | --- | --- |
 | spell | `src/data/spells/spells-level-*.json` (objects keyed by spell id) | `<spell-id>` — `fire-bolt` | portrait 5:7 | yes: one painting per spell, Wizard and Sorcerer both use the `fire-bolt` painting. Never create per-class variants. |
 | feat (class feature) | `src/data/feats/<class>-feats.json` (arrays) | the JSON `id`, already class-prefixed — `rogue-sneak-attack` | **landscape 7:5** | no: `wizard-spellcasting` and `cleric-spellcasting` are different paintings (their text and imagery differ). |
-| resource (token) | `src/data/resources/<class>-resources.json` (arrays) | `resource-<id>` — `resource-barbarian-rage`; every mana resource shares `resource-mana` | portrait 5:7 | no, except mana. |
-| class action | `src/data/class-actions/<class>-class-actions.json` (arrays) | the JSON `id`, the same as the resource it spends — `barbarian-rage` | portrait 5:7 | no. |
+| resource (token) | `src/data/resources/resources.json` (arrays by class) | `resource-<id>` — `resource-barbarian-rage`; every mana resource shares `resource-mana` | portrait 5:7 | no, except mana. |
+| class action | `src/data/class-actions/class-actions.json` (arrays by class) | the JSON `id`, the same as the resource it spends — `barbarian-rage` | portrait 5:7 | no. |
 | weapon | `src/data/gear/weapons.json` (array) | `weapon-<id>` — `weapon-longsword` | portrait 5:7 | yes: the same weapon card sits in every deck proficient with it. The `weapon-` prefix keeps it clear of spell ids. |
 
 Orientation is decided by the card kind, never by how "active" the text sounds: feat cards are the passive, text-heavy ones and the deck renders them horizontal (`feat-card.module.css` swaps the poker dimensions). Everything else is a portrait card.

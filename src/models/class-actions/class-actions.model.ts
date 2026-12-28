@@ -1,22 +1,4 @@
-import barbarianActionsData from "../../data/class-actions/barbarian-class-actions.json" with {
-  type: "json",
-};
-import bardActionsData from "../../data/class-actions/bard-class-actions.json" with {
-  type: "json",
-};
-import fighterActionsData from "../../data/class-actions/fighter-class-actions.json" with {
-  type: "json",
-};
-import paladinActionsData from "../../data/class-actions/paladin-class-actions.json" with {
-  type: "json",
-};
-import rangerActionsData from "../../data/class-actions/ranger-class-actions.json" with {
-  type: "json",
-};
-import sorcererActionsData from "../../data/class-actions/sorcerer-class-actions.json" with {
-  type: "json",
-};
-
+import classActionsData from "../../data/class-actions/class-actions.json" with { type: "json" };
 import { lookup } from "../../lib/lookup.ts";
 
 import type { ActionTiming } from "src/models/actions/combat.model";
@@ -36,14 +18,7 @@ export type ClassAction = {
   provenance?: Provenance;
 };
 
-const CLASS_DATA: Partial<Record<CharacterClass, ClassAction[]>> = {
-  barbarian: barbarianActionsData as ClassAction[],
-  bard: bardActionsData as ClassAction[],
-  fighter: fighterActionsData as ClassAction[],
-  paladin: paladinActionsData as ClassAction[],
-  ranger: rangerActionsData as ClassAction[],
-  sorcerer: sorcererActionsData as ClassAction[],
-};
+const CLASS_DATA = classActionsData as Partial<Record<CharacterClass, ClassAction[]>>;
 
 const TABLE = lookup({ items: Object.values(CLASS_DATA).flat(), key: "id", label: "class action" });
 
