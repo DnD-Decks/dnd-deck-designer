@@ -1,0 +1,81 @@
+{
+  "barbarian": [
+    {
+      "id": "barbarian-rage",
+      "name": "Rage",
+      "cost": {
+        "resource": "barbarian-rage"
+      },
+      "timing": "bonus-action",
+      "range": "Self",
+      "duration": "10 minutes",
+      "description": "Enter a rage if you aren't wearing Heavy armor. While raging: Resistance to Bludgeoning, Piercing, and Slashing damage; +2 bonus to Strength-based attack damage; Advantage on Strength checks and saves; you can't maintain Concentration or cast spells. It lasts until the end of your next turn unless you extend it by attacking, forcing a save, or taking a Bonus Action — up to 10 minutes."
+    }
+  ],
+  "bard": [
+    {
+      "id": "bard-bardic-inspiration",
+      "name": "Bardic Inspiration",
+      "cost": {
+        "resource": "bard-bardic-inspiration"
+      },
+      "timing": "bonus-action",
+      "range": "60 feet",
+      "duration": "1 hour",
+      "description": "Inspire a creature who can see or hear you: it gains a Bardic Inspiration die (d6). Within the next hour, it can roll the die and add the number to one D20 Test after rolling the d20."
+    }
+  ],
+  "fighter": [
+    {
+      "id": "fighter-second-wind",
+      "name": "Second Wind",
+      "cost": {
+        "resource": "fighter-second-wind"
+      },
+      "timing": "bonus-action",
+      "range": "Self",
+      "duration": "Instantaneous",
+      "description": "Draw on your stamina to heal yourself: regain Hit Points equal to 1d10 + your Fighter level."
+    }
+  ],
+  "paladin": [
+    {
+      "id": "paladin-lay-on-hands",
+      "name": "Lay on Hands",
+      "cost": {
+        "resource": "paladin-lay-on-hands",
+        "amount": "X"
+      },
+      "timing": "bonus-action",
+      "range": "Touch",
+      "duration": "Instantaneous",
+      "description": "Touch a creature (which could be yourself) and spend any number of Lay on Hands cards: it regains 1 Hit Point per card. You can instead spend 5 cards to remove the Poisoned condition from it; those cards don't also restore Hit Points."
+    }
+  ],
+  "ranger": [
+    {
+      "id": "ranger-favored-enemy",
+      "name": "Favored Enemy",
+      "cost": {
+        "resource": "ranger-favored-enemy"
+      },
+      "timing": "bonus-action",
+      "range": "90 feet",
+      "duration": "Concentration, up to 1 hour",
+      "description": "Cast Hunter's Mark without spending mana. You always have the spell prepared."
+    }
+  ],
+  "sorcerer": [
+    {
+      "id": "sorcerer-innate-sorcery",
+      "name": "Innate Sorcery",
+      "cost": {
+        "resource": "sorcerer-innate-sorcery"
+      },
+      "timing": "bonus-action",
+      "range": "Self",
+      "duration": "1 minute",
+      "description": "Unleash your simmering magic: the spell save DC of your Sorcerer spells increases by 1, and you have Advantage on the attack rolls of Sorcerer spells you cast."
+    }
+  ]
+}

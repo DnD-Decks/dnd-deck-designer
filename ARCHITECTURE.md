@@ -71,7 +71,7 @@ Hash routing with [wouter](https://github.com/molefrog/wouter) (`wouter/use-hash
 
 **Character shape.** A character is `{ id, name, cls, level, picks }` where `picks` is a map from choice rule ID to selected card IDs. The builder handles class-granted choices only (defined in `src/data/choices/class-choices.json`). Cards added by hand from the catalog live under a `custom` picks key — card keys (`spell-cure-wounds`), not card IDs — with no capacity limit. `custom` is not a choice rule, so `choices.validate` never sees it.
 
-**Choice rules.** Each rule has `{ id, label, pick, from: { kind, ... } }` where `pick` is the number to choose and `from` specifies the source (spells by level, weapons by proficiency). The validation helper `choices.validate()` reports missing or invalid picks.
+**Choice rules.** `class-choices.json` only holds how many cantrips and weapons a class picks (`mastery` is required, `weapons` optional); the number of prepared spells per level is in `class-progression.json`. `choices.for()` turns both into rules. Each rule has `{ id, label, pick, from: { kind, ... } }` where `pick` is the number to choose and `from` specifies the source (spells by level, weapons by proficiency). The validation helper `choices.validate()` reports missing or invalid picks.
 
 **Levels.** Currently level 1 only. The data structure supports level-keyed rules for future expansion (cumulative decks per level).
 
@@ -155,7 +155,7 @@ imported as modules. The map from domain value to file lives with the domain it 
 | Card | Glyphs | Map |
 |---|---|---|
 | Spell | casting time, mana, ritual/concentration, range, duration, save, dice, damage type | `src/models/spells/spell-icon.model.ts` (+ `ACTION_TIMING_ICONS` in `actions/combat.model.ts`) |
-| Resource | resource icon (`Resource.icon` in `src/data/resources/*.json`) or mana gem, short/long rest | data + `RestAction.icon` in `src/data/rest/rest-actions.json` |
+| Resource | resource icon (`Resource.icon` in `src/data/resources/resources.json`) or mana gem, short/long rest | data + `RestAction.icon` in `src/data/rest/rest-actions.json` |
 | Class action | action timing, the resource it spends, range, duration | `actions/combat.model.ts` + the resource's symbol |
 | Class feature | class badge, decorative | `feats.model.ts` projects `ClassDetails.icon` (`src/data/classes/<cls>.json`) |
 | Weapon | dice, damage type, range | `src/models/spells/spell-icon.model.ts` |
@@ -179,8 +179,8 @@ JSON for spells is vendored from sibling repo [`dnd-beginner-character-sheet-5e-
 | `spells/spells-level-2.json` | 57 level-2 spells, keyed by id (used by level-3 caster characters) |
 | `spells/{class}-spells.json` | Spell id lists for 8 caster classes |
 | `classes/<cls>.json` | 12 class files: label, icon, hitDie, saves, proficiencies |
-| `resources/<cls>-resources.json` | Resources through L3 for 11 classes (rogue: none): symbol, unlock level and copies per rest |
-| `class-actions/<cls>-class-actions.json` | L1 class actions that spend a resource, for 6 classes |
+| `resources/resources.json` | By class: resources through L3 for 11 classes (rogue: none): symbol, unlock level and copies per rest |
+| `class-actions/class-actions.json` | By class: L1 class actions that spend a resource, for 6 classes |
 | `feats/<cls>-feats.json` | Class and SRD subclass features through L3 for all 12 classes |
 | `feats/fighter-battle-master-feats.json` | PHB 2024 Battle Master features and 20 selectable maneuvers, with explicit provenance |
 | `provenance/sources.json` | Publication, consulted references, and open-content status; missing card provenance defaults to SRD |

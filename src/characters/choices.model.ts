@@ -11,7 +11,7 @@ import type { SubclassId } from "src/models/class/progression.model";
 import type { SpellLevel } from "src/models/spells/spells.model";
 
 export type ChoiceSource =
-  | { kind: "spell"; level: SpellLevel; levels?: SpellLevel[] }
+  | { kind: "spell"; levels: readonly SpellLevel[] }
   | { kind: "feat"; level: CharacterLevel; subclass: SubclassId; choice: "maneuvers" }
   | { kind: "weapon" };
 
@@ -36,35 +36,67 @@ export type ChoiceIssue =
 
 type Build = Pick<Character, "cls" | "level" | "picks" | "land" | "subclass">;
 
-type LevelRules = Partial<Record<CharacterLevel, ChoiceRule[]>>;
-type ClassChoices = Record<CharacterClass, LevelRules>;
+/** how many to pick, the same at levels 1–3; prepared spells grow, so they are in class-progression.json */
+type ClassPicks = {
+  cantrips?: number;
+  /** Weapon Mastery: all of them must be picked */
+  mastery?: number;
+  /** classes without Weapon Mastery: up to this many, none required */
+  weapons?: number;
+};
 
-const DATA = classChoicesData as ClassChoices;
+const DATA = classChoicesData as Record<CharacterClass, ClassPicks>;
+
+type SpellRule = Pick<ChoiceRule, "label" | "pick"> & {
+  id: "cantrips" | "prepared";
+  levels: readonly SpellLevel[];
+  automatic: readonly string[];
+};
+
+const spellRule = ({ id, label, pick, levels, automatic }: SpellRule): ChoiceRule => ({
+  id,
+  label,
+  pick,
+  excluded: automatic.filter((spell) => levels.includes(spells.get({ id: spell }).level)),
+  from: { kind: "spell", levels },
+});
 
 export const choices = {
   for({ cls, level, land, subclass }: Omit<Build, "picks">): readonly ChoiceRule[] {
-    const prepared = progression.get({ cls, level }).prepared;
+    const { cantrips, mastery, weapons: optionalWeapons } = DATA[cls];
+    const { prepared } = progression.get({ cls, level });
     const automatic = progression.alwaysPrepared({ cls, level, land });
-    const rules: ChoiceRule[] = (DATA[cls][1] ?? []).map((rule) => {
-      const excluded =
-        rule.from.kind === "spell"
-          ? automatic.filter((id) =>
-              rule.id === "cantrips" ? spells.get({ id }).level === 0 : spells.get({ id }).level > 0
-            )
-          : undefined;
-      return rule.id === "prepared"
-        ? {
-            ...rule,
-            pick: prepared ?? rule.pick,
-            excluded,
-            from: {
-              kind: "spell",
-              level: 1,
-              levels: progression.spellLevel({ cls, level }) === 2 ? [1, 2] : [1],
-            },
-          }
-        : { ...rule, ...(rule.from.kind === "spell" ? { excluded } : {}) };
-    });
+    const rules: ChoiceRule[] = [];
+
+    if (cantrips)
+      rules.push(
+        spellRule({ id: "cantrips", label: "Cantrips", pick: cantrips, levels: [0], automatic })
+      );
+    if (prepared)
+      rules.push(
+        spellRule({
+          id: "prepared",
+          label: "Prepared spells",
+          pick: prepared,
+          levels: progression.spellLevel({ cls, level }) === 2 ? [1, 2] : [1],
+          automatic,
+        })
+      );
+    if (mastery)
+      rules.push({
+        id: "weapons",
+        label: "Weapon Mastery",
+        pick: mastery,
+        from: { kind: "weapon" },
+      });
+    if (optionalWeapons)
+      rules.push({
+        id: "weapons",
+        label: "Weapons",
+        pick: optionalWeapons,
+        optional: true,
+        from: { kind: "weapon" },
+      });
     if (cls === "fighter" && level === 3 && subclass === "battle-master")
       rules.push({
         id: "maneuvers",
@@ -85,7 +117,7 @@ export const choices = {
           .map((feat) => feat.id);
       }
       case "spell":
-        return (rule.from.levels ?? [rule.from.level])
+        return rule.from.levels
           .flatMap((level) => spells.findAll({ cls, level }))
           .map((s) => s.id)
           .filter((id) => !rule.excluded?.includes(id));

@@ -1,0 +1,226 @@
+{
+  "barbarian": [
+    {
+      "id": "barbarian-rage",
+      "name": "Rage",
+      "icon": "/icons/resource-rage.png",
+      "copies": {
+        "short-rest": 1,
+        "long-rest": 1
+      }
+    }
+  ],
+  "bard": [
+    {
+      "id": "bard-mana",
+      "name": "Mana",
+      "mana": 1,
+      "copies": {
+        "long-rest": 2
+      }
+    },
+    {
+      "id": "bard-bardic-inspiration",
+      "name": "Bardic Inspiration",
+      "icon": "/icons/resource-bardic-inspiration.png",
+      "copies": {
+        "long-rest": 3
+      }
+    }
+  ],
+  "cleric": [
+    {
+      "id": "cleric-mana",
+      "name": "Mana",
+      "mana": 1,
+      "copies": {
+        "long-rest": 2
+      }
+    },
+    {
+      "id": "cleric-channel-divinity",
+      "name": "Channel Divinity",
+      "level": 2,
+      "copies": {
+        "short-rest": 1,
+        "long-rest": 1
+      }
+    }
+  ],
+  "druid": [
+    {
+      "id": "druid-mana",
+      "name": "Mana",
+      "mana": 1,
+      "copies": {
+        "long-rest": 2
+      }
+    },
+    {
+      "id": "druid-wild-shape",
+      "name": "Wild Shape",
+      "level": 2,
+      "copies": {
+        "short-rest": 1,
+        "long-rest": 1
+      }
+    }
+  ],
+  "fighter": [
+    {
+      "id": "fighter-second-wind",
+      "name": "Second Wind",
+      "icon": "/icons/resource-second-wind.webp",
+      "copies": {
+        "short-rest": 1,
+        "long-rest": 1
+      }
+    },
+    {
+      "id": "fighter-action-surge",
+      "name": "Action Surge",
+      "level": 2,
+      "copies": {
+        "short-rest": 1
+      }
+    },
+    {
+      "id": "fighter-superiority-dice",
+      "name": "Superiority Die",
+      "level": 3,
+      "subclass": "battle-master",
+      "provenance": {
+        "source": "phb-2024",
+        "page": 93
+      },
+      "copies": {
+        "short-rest": 4
+      }
+    }
+  ],
+  "monk": [
+    {
+      "id": "monk-focus-points",
+      "name": "Focus Points",
+      "level": 2,
+      "copies": {
+        "short-rest": 2
+      }
+    },
+    {
+      "id": "monk-uncanny-metabolism",
+      "name": "Uncanny Metabolism",
+      "level": 2,
+      "copies": {
+        "long-rest": 1
+      }
+    }
+  ],
+  "paladin": [
+    {
+      "id": "paladin-mana",
+      "name": "Mana",
+      "mana": 1,
+      "copies": {
+        "long-rest": 2
+      }
+    },
+    {
+      "id": "paladin-lay-on-hands",
+      "name": "Lay on Hands",
+      "icon": "/icons/resource-lay-on-hands.png",
+      "copies": {
+        "long-rest": 5
+      }
+    },
+    {
+      "id": "paladin-free-smite",
+      "name": "Paladin's Smite",
+      "level": 2,
+      "copies": {
+        "long-rest": 1
+      }
+    },
+    {
+      "id": "paladin-channel-divinity",
+      "name": "Channel Divinity",
+      "level": 3,
+      "copies": {
+        "short-rest": 1,
+        "long-rest": 1
+      }
+    }
+  ],
+  "ranger": [
+    {
+      "id": "ranger-mana",
+      "name": "Mana",
+      "mana": 1,
+      "copies": {
+        "long-rest": 2
+      }
+    },
+    {
+      "id": "ranger-favored-enemy",
+      "name": "Favored Enemy",
+      "icon": "/icons/resource-favored-enemy.webp",
+      "copies": {
+        "long-rest": 2
+      }
+    }
+  ],
+  "sorcerer": [
+    {
+      "id": "sorcerer-mana",
+      "name": "Mana",
+      "mana": 1,
+      "copies": {
+        "long-rest": 2
+      }
+    },
+    {
+      "id": "sorcerer-innate-sorcery",
+      "name": "Innate Sorcery",
+      "icon": "/icons/resource-sorcery-points.png",
+      "copies": {
+        "long-rest": 2
+      }
+    },
+    {
+      "id": "sorcerer-sorcery-points",
+      "name": "Sorcery Points",
+      "level": 2,
+      "copies": {
+        "long-rest": 2
+      }
+    }
+  ],
+  "warlock": [
+    {
+      "id": "warlock-mana",
+      "name": "Mana",
+      "mana": 1,
+      "copies": {
+        "short-rest": 1
+      }
+    },
+    {
+      "id": "warlock-magical-cunning",
+      "name": "Magical Cunning",
+      "level": 2,
+      "copies": {
+        "long-rest": 1
+      }
+    }
+  ],
+  "wizard": [
+    {
+      "id": "wizard-mana",
+      "name": "Mana",
+      "mana": 1,
+      "copies": {
+        "long-rest": 2
+      }
+    }
+  ]
+}

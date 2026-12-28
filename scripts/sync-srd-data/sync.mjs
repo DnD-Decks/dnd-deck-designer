@@ -184,24 +184,14 @@ for (const [index, [cls, file]] of classFeatureFiles.entries()) {
 console.log("scanning class resources…");
 const isAlias = (id) => id.endsWith("-mana");
 
-for (const [cls, file] of [
-  ["Barbarian", "src/data/resources/barbarian-resources.json"],
-  ["Bard", "src/data/resources/bard-resources.json"],
-  ["Cleric", "src/data/resources/cleric-resources.json"],
-  ["Druid", "src/data/resources/druid-resources.json"],
-  ["Fighter", "src/data/resources/fighter-resources.json"],
-  ["Monk", "src/data/resources/monk-resources.json"],
-  ["Paladin", "src/data/resources/paladin-resources.json"],
-  ["Ranger", "src/data/resources/ranger-resources.json"],
-  ["Sorcerer", "src/data/resources/sorcerer-resources.json"],
-  ["Warlock", "src/data/resources/warlock-resources.json"],
-  ["Wizard", "src/data/resources/wizard-resources.json"],
-]) {
+const classResources = readJson("src/data/resources/resources.json");
+for (const [id, resources] of Object.entries(classResources)) {
+  const cls = id[0].toUpperCase() + id.slice(1);
   const body = sliceSection(`## **${cls}**`, `## **${cls} Subclass`)
     .join("\n")
     .toLowerCase()
     .replace(/’/g, "'");
-  for (const r of readJson(file)) {
+  for (const r of resources) {
     if (outsideSrd("resource", r)) continue;
     if (isAlias(r.id)) {
       unverified("resource", r.id, `"${r.name}" is our alias for SRD "Spell Slots"`);
