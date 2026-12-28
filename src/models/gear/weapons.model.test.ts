@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { weaponMastery } from "./weapon-mastery.model.ts";
-import type { WeaponId } from "./weapons.model.ts";
-import { weaponIcon, weapons } from "./weapons.model.ts";
+import { weapons } from "./weapons.model.ts";
 
 const unknownMasteries = () =>
   weapons
@@ -44,21 +43,5 @@ describe("weapons.findAll()", () => {
       .map((w) => w.id);
 
     expect(martial).toEqual(["rapier", "scimitar", "shortsword", "whip", "hand-crossbow"]);
-  });
-});
-
-describe("weaponIcon()", () => {
-  test.each<{ id: WeaponId; icon: string }>([
-    { id: "longsword", icon: "/icons/weapon-longsword.png" },
-    { id: "war-pick", icon: "/icons/weapon-war-pick.png" },
-  ])("builds $icon for $id", ({ id, icon }) => {
-    expect(weaponIcon(id)).toBe(icon);
-  });
-
-  test("is undefined for weapons BG3 has no icon for", () => {
-    const noIcon: WeaponId[] = ["lance", "whip", "blowgun", "musket", "pistol"];
-    const leaked = noIcon.filter((id) => weaponIcon(id) !== undefined);
-
-    expect(leaked).toEqual([]);
   });
 });

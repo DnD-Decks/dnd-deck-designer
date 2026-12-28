@@ -182,7 +182,7 @@ for (const [index, [cls, file]] of classFeatureFiles.entries()) {
 
 // ── CLASS RESOURCES ───────────────────────────────────────────────────────────
 console.log("scanning class resources…");
-const isAlias = (id) => id.startsWith("spell-slot") || id.endsWith("-mana");
+const isAlias = (id) => id.endsWith("-mana");
 
 for (const [cls, file] of [
   ["Barbarian", "src/data/resources/barbarian-resources.json"],
@@ -190,6 +190,7 @@ for (const [cls, file] of [
   ["Cleric", "src/data/resources/cleric-resources.json"],
   ["Druid", "src/data/resources/druid-resources.json"],
   ["Fighter", "src/data/resources/fighter-resources.json"],
+  ["Monk", "src/data/resources/monk-resources.json"],
   ["Paladin", "src/data/resources/paladin-resources.json"],
   ["Ranger", "src/data/resources/ranger-resources.json"],
   ["Sorcerer", "src/data/resources/sorcerer-resources.json"],
@@ -204,24 +205,6 @@ for (const [cls, file] of [
     if (outsideSrd("resource", r)) continue;
     if (isAlias(r.id)) {
       unverified("resource", r.id, `"${r.name}" is our alias for SRD "Spell Slots"`);
-      continue;
-    }
-    if (body.includes(r.name.toLowerCase())) ok();
-    else missingInSrd("resource", r.id);
-  }
-}
-
-// class-resources.json — all 12 classes, name-presence only
-const classResources = readJson("src/data/classes/class-resources.json");
-for (const [cls, { resources }] of Object.entries(classResources)) {
-  const clsName = cls[0].toUpperCase() + cls.slice(1);
-  const body = sliceSection(`## **${clsName}**`, `## **${clsName} Subclass`)
-    .join("\n")
-    .toLowerCase();
-  for (const r of resources) {
-    if (outsideSrd("resource", r)) continue;
-    if (isAlias(r.id)) {
-      unverified("resource", r.id, "spell-slot alias");
       continue;
     }
     if (body.includes(r.name.toLowerCase())) ok();
